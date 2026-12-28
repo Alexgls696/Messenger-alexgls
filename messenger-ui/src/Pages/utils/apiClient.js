@@ -1,6 +1,6 @@
-export const GATEWAY_URL = process.env.NODE_ENV === 'production' 
-    ? 'https://alexgls-messenger.ru'   
-    : 'http://localhost:8080';          
+export const GATEWAY_URL = import.meta.env.VITE_GATEWAY_URL !== undefined
+    ? import.meta.env.VITE_GATEWAY_URL
+    : (import.meta.env.PROD ? '' : 'http://localhost:8080');
 
 const REFRESH_API_URL = "/auth/refresh"; 
 

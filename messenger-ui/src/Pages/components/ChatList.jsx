@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useCallback, useImperativeHandle, forwardRef } from 'react';
+import React, { useState, useEffect, useCallback, useImperativeHandle, forwardRef, useMemo } from 'react';
 import ChatItem from './ChatItem';
 import { apiFetch } from '../utils/apiClient';
+import { SearchIcon, CloseIcon } from './Icons';
 
 import '../Styles/Chats.css'
 
 const ChatList = forwardRef(({ activeChatId, onChatSelect, onContextMenu, currentUserId }, ref) => {
     const [chats, setChats] = useState([]);
+    const [filterQuery, setFilterQuery] = useState('');
     const [page, setPage] = useState(0);
     const [hasMore, setHasMore] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
@@ -165,24 +167,62 @@ const ChatList = forwardRef(({ activeChatId, onChatSelect, onContextMenu, curren
         }
     };
 
+    const filteredChats = useMemo(() => {
+        const q = filterQuery.trim().toLowerCase();
+        if (!q) return chats;
+        return chats.filter((chat) => {
+            const title = chat.group
+                ? (chat.name || '')
+                : `${chat.recipient?.name || ''} ${chat.recipient?.surname || ''} ${chat.recipient?.username || ''}`;
+            const lastMsg = chat.lastMessage?.content || '';
+            return title.toLowerCase().includes(q) || lastMsg.toLowerCase().includes(q);
+        });
+    }, [chats, filterQuery]);
+
     return (
-        <ul className="chat-list" onScroll={handleScroll}>
-            {chats.length === 0 && !isLoading && (
-                <p className="placeholder">Чаты не найдены</p>
-            )}
+        <aside className="chat-sidebar">
+            <div className="chat-list-search">
+                <div className="chat-list-search-box">
+                    <SearchIcon size={16} />
+                    <input
+                        type="text"
+                        placeholder="Поиск по чатам..."
+                        value={filterQuery}
+                        onChange={(e) => setFilterQuery(e.target.value)}
+                    />
+                    {filterQuery && (
+                        <button
+                            type="button"
+                            className="chat-list-search-clear"
+                            onClick={() => setFilterQuery('')}
+                            title="Очистить"
+                        >
+                            <CloseIcon size={14} />
+                        </button>
+                    )}
+                </div>
+            </div>
 
-            {chats.map(chat => (
-                <ChatItem
-                    key={chat.chatId}
-                    chat={chat}
-                    isActive={chat.chatId === activeChatId}
-                    onSelect={onChatSelect}
-                    onContextMenu={onContextMenu}
-                />
-            ))}
+            <ul className="chat-list" onScroll={handleScroll}>
+                {filteredChats.length === 0 && !isLoading && (
+                    <p className="placeholder">
+                        {filterQuery.trim() ? 'Чаты по запросу не найдены' : 'Чаты не найдены'}
+                    </p>
+                )}
 
-            {isLoading && <p className="status">Загрузка...</p>}
-        </ul>
+                {filteredChats.map(chat => (
+                    <ChatItem
+                        key={chat.chatId}
+                        chat={chat}
+                        isActive={chat.chatId === activeChatId}
+                        onSelect={onChatSelect}
+                        onContextMenu={onContextMenu}
+                    />
+                ))}
+
+                {isLoading && <p className="placeholder">Загрузка...</p>}
+            </ul>
+        </aside>
     );
 });
 

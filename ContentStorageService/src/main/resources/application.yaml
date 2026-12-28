@@ -2,11 +2,16 @@ server:
   port: 8089
 
 storage:
-  bucket: ${AWS_BUCKET_NAME}
-  access_key:  ${AWS_ACCESS_KEY}
-  secret_access_key: ${AWS_SECRET_ACCESS_KEY}
-  default_region: ru-msk
-  endpoint: "https://hb.ru-msk.vkcloud-storage.ru"
+  bucket: ${S3_BUCKET_NAME:alexgls-messenger-media}
+  access_key: ${S3_ACCESS_KEY:minioadmin}
+  secret_access_key: ${S3_SECRET_KEY:minioadmin123}
+  default_region: ${S3_REGION:us-east-1}
+  endpoint: ${S3_ENDPOINT:http://localhost:9000}
+  public-endpoint: ${S3_PUBLIC_ENDPOINT:${S3_ENDPOINT:http://localhost:9000}}
+  path-style-access: ${S3_PATH_STYLE_ACCESS:true}
+  auto-create-bucket: ${S3_AUTO_CREATE_BUCKET:true}
+  presigned-upload-expiration-minutes: ${S3_UPLOAD_URL_EXPIRATION_MINUTES:10}
+  presigned-download-expiration-minutes: ${S3_DOWNLOAD_URL_EXPIRATION_MINUTES:5}
 
 services:
   messages-service: ${MESSAGE_STORAGE_SERVICE:http://localhost:8087}

@@ -1,7 +1,7 @@
 package com.alexgls.springboot.contentanalysisservice.service;
 
 import com.alexgls.springboot.contentanalysisservice.client.AiContentAnalysisClient;
-import com.alexgls.springboot.contentanalysisservice.client.S3VkCloudClient;
+import com.alexgls.springboot.contentanalysisservice.client.S3StorageClient;
 import com.alexgls.springboot.contentanalysisservice.dto.*;
 import com.alexgls.springboot.contentanalysisservice.exception.InvalidAnalysisRequestException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -33,7 +33,7 @@ import java.util.concurrent.TimeoutException;
 public class AiContentAnalysisService {
 
     private final ObjectMapper objectMapper;
-    private final S3VkCloudClient s3VkCloudClient;
+    private final S3StorageClient s3StorageClient;
     private final AiContentAnalysisClient aiContentAnalysisClient;
     private final KafkaTemplate<String, ElasticSearchStorageServiceRequest> kafkaTemplate;
     private final KafkaTemplate<String, DeadLetterRequest> dlqKafkaTemplate;
@@ -43,7 +43,7 @@ public class AiContentAnalysisService {
 
     public AiContentAnalysisService(
             ObjectMapper objectMapper,
-            S3VkCloudClient s3VkCloudClient,
+            S3StorageClient s3StorageClient,
             AiContentAnalysisClient aiContentAnalysisClient,
             KafkaTemplate<String, ElasticSearchStorageServiceRequest> kafkaTemplate,
             KafkaTemplate<String, DeadLetterRequest> dlqKafkaTemplate,
@@ -51,7 +51,7 @@ public class AiContentAnalysisService {
             @Value("${ai-services.countRequestsToAi}") int countRequestsToAi) {
 
         this.objectMapper = objectMapper;
-        this.s3VkCloudClient = s3VkCloudClient;
+        this.s3StorageClient = s3StorageClient;
         this.aiContentAnalysisClient = aiContentAnalysisClient;
         this.kafkaTemplate = kafkaTemplate;
         this.dlqKafkaTemplate = dlqKafkaTemplate;
@@ -78,7 +78,7 @@ public class AiContentAnalysisService {
 
         try {
             byte[] fileBytes;
-            try (InputStream inputStream = s3VkCloudClient.downloadFile(analyseFileRequest.getKey())) {
+            try (InputStream inputStream = s3StorageClient.downloadFile(analyseFileRequest.getKey())) {
                 fileBytes = inputStream.readAllBytes();
             } catch (IOException e) {
                 log.error("Не удалось скачать файл из S3 для анализа", e);

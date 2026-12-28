@@ -21,8 +21,9 @@ public class ElasticConfig extends ElasticsearchConfiguration {
     @Override
     @NonNull
     public ClientConfiguration clientConfiguration() {
+        String hostAndPort = elasticsearchHost.replaceFirst("^https?://", "");
         return ClientConfiguration.builder()
-                .connectedTo(elasticsearchHost)
+                .connectedTo(hostAndPort)
                 .withBasicAuth(elasticsearchUsername, elasticsearchPassword)
                 .withConnectTimeout(10000)
                 .withSocketTimeout(30000)

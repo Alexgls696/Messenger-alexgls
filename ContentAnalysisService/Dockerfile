@@ -3,11 +3,11 @@ FROM maven:3.9.6-eclipse-temurin-17 AS builder
 WORKDIR /build
 
 COPY pom.xml .
-RUN mvn dependency:go-offline
+RUN mvn -B dependency:go-offline
 COPY src ./src
-RUN mvn clean package -DskipTests
+RUN mvn -B clean package -DskipTests
 
-
+# Запуск
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
@@ -21,11 +21,15 @@ RUN keytool -importcert -trustcacerts -file /usr/local/share/ca-certificates/roo
     keytool -importcert -trustcacerts -file /usr/local/share/ca-certificates/root_gost.crt -alias russian-root-gost -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit -noprompt && \
     keytool -importcert -trustcacerts -file /usr/local/share/ca-certificates/sub.crt -alias russian-sub -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit -noprompt && \
     keytool -importcert -trustcacerts -file /usr/local/share/ca-certificates/sub_2024.crt -alias russian-sub-2024 -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit -noprompt && \
-    keytool -importcert -trustcacerts -file /usr/local/share/ca-certificates/sub_gost.crt -alias russian-sub-gost -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit -noprompt
-
-# 3. Проверочная команда: выведет список установленных сертификатов в логи сборки
-RUN keytool -list -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit | grep russian
+    keytool -importcert -trustcacerts -file /usr/local/share/ca-certificates/sub_gost.crt -alias russian-sub-gost -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit -noprompt && \
+    addgroup -S app && adduser -S app -G app
 
 COPY --from=builder /build/target/*.jar app.jar
+RUN chown app:app app.jar
+
+USER app
 ENV SPRING_PROFILES_ACTIVE=prod
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+
+EXPOSE 8094
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

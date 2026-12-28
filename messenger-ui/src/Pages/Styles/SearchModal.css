@@ -1,12 +1,11 @@
-/* 
+/*
  * ===================================================================
- *  ОБЩИЕ СТИЛИ МОДАЛЬНЫХ ОКОН ПОИСКА
+ *  СТИЛИ МОДАЛЬНЫХ ОКОН ПОИСКА
  * ===================================================================
  */
 
-/* Контейнер модального содержимого */
 .search-modal-content {
-    max-width: 600px;
+    max-width: 580px;
     height: 70vh;
     padding: 0;
     display: flex;
@@ -14,82 +13,73 @@
     overflow: hidden;
 }
 
-/* Область контента под вкладками/заголовком */
 .search-content {
     flex-grow: 1;
     overflow-y: auto;
-    padding: 20px;
+    padding: 18px 20px;
 }
-
-/* 
- * ===================================================================
- *  УНИВЕРСАЛЬНАЯ ФОРМА И ПОЛЯ ВВОДА
- * ===================================================================
- */
 
 .search-form {
     display: flex;
     gap: 10px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
-
 
 .search-button {
-    padding: 10px 22px;
+    padding: 10px 20px;
     border: none;
-    border-radius: 18px;
-    font-size: 1em;
+    border-radius: var(--radius-md);
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
-    background-color: var(--accent-positive);
+    background-color: var(--accent-primary);
     color: var(--text-on-accent);
-    transition: background-color 0.2s ease;
+    transition: background-color 0.18s ease;
+    flex-shrink: 0;
 }
 
-.search-button:hover {
-    background-color: var(--accent-positive-hover);
+.search-button:hover:not(:disabled) {
+    background-color: var(--accent-primary-hover);
 }
 
-/* 
- * ===================================================================
- *  СИСТЕМА ВКЛАДОК (TABS)
- * ===================================================================
- */
+.search-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 
+/* Вкладки поиска */
 .search-tabs {
     display: flex;
-    gap: 10px;
-    padding: 20px 20px 0;
-    border-bottom: none;
+    gap: 6px;
+    margin: 16px 20px 0;
+    padding: 4px;
+    background-color: var(--surface-secondary);
+    border-radius: var(--radius-md);
 }
 
 .search-tabs .tab-btn {
     flex: 1;
-    padding: 12px;
-    border: 1px solid var(--border-primary);
-    border-radius: 18px;
-    background-color: var(--surface-secondary);
+    padding: 9px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
     color: var(--text-secondary);
-    font-size: 0.9em;
+    font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     text-align: center;
-    transition: all 0.2s ease;
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .search-tabs .tab-btn:not(.active):hover {
-    border-color: var(--border-secondary);
-    background-color: var(--surface-primary);
     color: var(--text-primary);
 }
 
 .search-tabs .tab-btn.active {
-    background-color: var(--accent-positive);
+    background-color: var(--accent-primary);
     color: var(--text-on-accent);
-    border-color: var(--accent-positive);
 }
 
-/* Логика переключения контента вкладок */
 .search-tab-content {
     display: none;
 }
@@ -98,26 +88,21 @@
     display: block;
 }
 
-/* 
- * ===================================================================
- *  СПИСОК ПОЛЬЗОВАТЕЛЕЙ (.user-item)
- * ===================================================================
- */
-
+/* Список пользователей */
 .user-list-container {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
 }
 
 .user-item {
     display: flex;
     align-items: center;
-    gap: 15px;
-    padding: 12px;
-    border-radius: 8px;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color 0.15s ease;
 }
 
 .user-item:hover {
@@ -125,8 +110,8 @@
 }
 
 .user-item-avatar {
-    width: 45px;
-    height: 45px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
@@ -137,11 +122,12 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    /* Для корректной обрезки текста */
+    gap: 2px;
 }
 
 .user-item-name {
     font-weight: 600;
+    font-size: 0.94rem;
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -149,47 +135,45 @@
 }
 
 .user-item-username {
-    font-size: 0.9em;
+    font-size: 0.84rem;
     color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* 
- * ===================================================================
- *  РЕЗУЛЬТАТЫ ПОИСКА ПО ФАЙЛАМ (.found-file)
- * ===================================================================
- */
-
+/* Результаты поиска по файлам */
 .attachment-search-results {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
 }
 
 .found-file-item {
     display: flex;
-    gap: 15px;
-    padding: 12px;
-    border-radius: 8px;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
     background-color: var(--surface-secondary);
     border: 1px solid var(--border-secondary);
+    transition: border-color 0.15s ease;
+}
+
+.found-file-item:hover {
+    border-color: var(--accent-primary);
 }
 
 .found-file-preview {
-    width: 80px;
-    height: 80px;
+    width: 56px;
+    height: 56px;
     flex-shrink: 0;
-    border-radius: 6px;
-    background-color: var(--surface-primary);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-accent);
+    color: var(--accent-primary);
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-.found-file-preview .file-icon-svg {
-    width: 32px;
-    height: 32px;
-    stroke: currentColor;
 }
 
 .found-file-info {
@@ -202,6 +186,7 @@
 
 .found-file-title {
     font-weight: 600;
+    font-size: 0.94rem;
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -209,27 +194,31 @@
 }
 
 .found-file-summary {
-    font-size: 0.9em;
+    font-size: 0.85rem;
+    line-height: 1.45;
     color: var(--text-secondary);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .found-file-download-btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     align-self: flex-start;
-    margin-top: 10px;
+    margin-top: 6px;
     padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 0.85em;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
     font-weight: 600;
+    cursor: pointer;
     text-decoration: none;
-    text-align: center;
     background-color: var(--accent-primary);
     color: var(--text-on-accent);
-    transition: background-color 0.2s ease;
+    transition: background-color 0.15s ease;
 }
 
 .found-file-download-btn:hover {

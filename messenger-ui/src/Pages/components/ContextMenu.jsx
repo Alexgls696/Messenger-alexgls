@@ -54,7 +54,8 @@ const ContextMenu = ({ x, y, options, onClose }) => {
                             onClose();
                         }}
                     >
-                        {opt.label}
+                        {opt.icon && opt.icon}
+                        <span>{opt.label}</span>
                     </div>
                 ))}
             </div>

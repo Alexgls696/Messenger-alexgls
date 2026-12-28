@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../utils/apiClient';
 import { imageLoader } from '../utils/imageLoader';
 import photoViewer from '../utils/photoViewer';
-import defaultProfileImage from '../images/profile-default.png'
+import defaultProfileImage from '../images/profile-default.png';
+import { CloseIcon, PlusIcon } from './Icons';
 
 const MyProfileManager = ({
     isOpen,
@@ -231,9 +232,9 @@ const MyProfileManager = ({
 
                                 <div className="photos-section">
                                     <div className="photos-section-header">Мои фотографии</div>
-                                    <div className="photos-grid">
-                                        <div className="photo-tile add-photo-tile" onClick={() => fileInputRef.current.click()}>
-                                            <span className="add-photo-tile-icon">+</span>
+                                    <div className="my-photos-grid">
+                                        <div className="photo-tile add-photo-tile" onClick={() => fileInputRef.current.click()} title="Добавить фото">
+                                            <PlusIcon size={28} />
                                             <input
                                                 type="file"
                                                 ref={fileInputRef}
@@ -246,10 +247,12 @@ const MyProfileManager = ({
                                             <div key={img.id} className="photo-tile" onClick={() => photoViewer.open(img.imageId)}>
                                                 <ProfileImage imageId={img.imageId} />
                                                 <button
+                                                    type="button"
                                                     className="delete-photo-btn"
                                                     onClick={(e) => handleDeletePhoto(e, img.imageId)}
+                                                    title="Удалить фото"
                                                 >
-                                                    &times;
+                                                    <CloseIcon size={14} />
                                                 </button>
                                             </div>
                                         ))}

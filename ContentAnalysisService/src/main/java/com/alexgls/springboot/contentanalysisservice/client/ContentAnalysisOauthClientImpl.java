@@ -18,14 +18,17 @@ public class ContentAnalysisOauthClientImpl implements ContentAnalysisOauthClien
     @Value("${ai-services.gigachat.auth-token}")
     private String authorizationToken;
 
+    @Value("${ai-services.gigachat.scope:GIGACHAT_API_B2B}")
+    private String scope;
+
     @Override
     public OauthResponse getOauthTokenRequest() {
         try {
-            String formdata = "scope=GIGACHAT_API_PERS";
+            String formdata = "scope=" + scope;
             return restClient
                     .post()
                     .headers(httpHeaders -> {
-                        httpHeaders.add("Authorization", "Bearer " + authorizationToken);
+                        httpHeaders.add("Authorization", "Basic " + authorizationToken);
                         httpHeaders.add("Accept", "application/json");
                         httpHeaders.add("RqUID", UUID.randomUUID().toString());
                     })

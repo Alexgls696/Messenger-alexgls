@@ -1,12 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { formatDate } from '../utils/dateUtils';
+import { formatMessageTime, formatDate } from '../utils/dateUtils';
 import { apiFetch } from '../utils/apiClient';
 import { imageLoader } from '../utils/imageLoader';
 import { useLongPress } from '../../hooks/useLongPress';
+import {
+    ForwardIcon,
+    ReplyIcon,
+    FileTextIcon,
+    DownloadIcon,
+    SparklesIcon,
+    CheckIcon,
+    CheckCheckIcon,
+    ClockIcon,
+    AlertCircleIcon,
+} from './Icons';
+
+const aiSummaryCache = new Map();
 
 const Message = ({
     msg,
     isSentByMe,
+    isGroup = false,
     participantCache,
     onContextMenu,
     messageReadObserver,
@@ -224,9 +238,9 @@ const Message = ({
         );
     };
 
-    const senderName = isSentByMe ? '' : (participantCache[msg.senderId] || `Пользователь #${msg.senderId}`);
-    let statusText = isSentByMe ? (msg.read ? 'Прочитано' : 'Доставлено') : '';
-    const statusClass = isSentByMe && msg.read ? 'read' : '';
+    const senderName = (isGroup && !isSentByMe)
+        ? (participantCache[msg.senderId] || `Пользователь #${msg.senderId}`)
+        : '';
 
     const isEdited = msg.updatedAt !== null && !msg.forwarded;
 
@@ -256,10 +270,7 @@ const Message = ({
                     pointerEvents: 'none'
                 }}
             >
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M9 17L4 12L9 7" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M20 18V15C20 13.3431 18.6569 12 17 12H4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <ReplyIcon size={22} />
             </div>
 
             <div
@@ -313,7 +324,8 @@ const Message = ({
 
                     {msg.forwarded && (
                         <div className="message-forwarded" onClick={handleForwardNameClick}>
-                            <span className="forward-icon">↪</span> Переслано от: <span className="forward-name">{forwardFromName || 'Загрузка...'}</span>
+                            <ForwardIcon size={13} />
+                            <span>Переслано от: <span className="forward-name">{forwardFromName || 'Загрузка...'}</span></span>
                         </div>
                     )}
 
@@ -344,40 +356,29 @@ const Message = ({
                         <div className="message-content"> {renderTextWithLinks(msg.content)}</div>
                     )}
 
-                    <div className="message-meta">
-                        {isEdited && <span className="message-edited-label">изменено</span>}
-                        <span>{formatDate(msg.createdAt)}</span>
+                    <div className="message-meta" title={formatDate(msg.createdAt)}>
+                        {isEdited && <span className="message-edited-label">изм.</span>}
+                        <span>{formatMessageTime(msg.createdAt)}</span>
 
                         {msg.isError ? (
                             <span
                                 className="message-error-indicator"
                                 title={msg.errorMessage || "Ошибка при отправке сообщения"}
-                                style={{
-                                    color: '#ff4d4f',
-                                    cursor: 'help',
-                                    marginLeft: '6px',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    verticalAlign: 'middle'
-                                }}
                             >
-                                <span style={{
-                                    display: 'inline-block',
-                                    background: '#ff4d4f',
-                                    color: '#fff',
-                                    borderRadius: '50%',
-                                    width: '16px',
-                                    height: '16px',
-                                    textAlign: 'center',
-                                    lineHeight: '16px',
-                                    fontSize: '11px',
-                                    fontWeight: 'bold'
-                                }}>!</span>
+                                <AlertCircleIcon size={14} />
                             </span>
-                        ) : (
-                            <span className={`message-status ${statusClass}`}>
-                                {!msg.optimistic ? statusText : "Отправка..."}
+                        ) : isSentByMe && (
+                            <span
+                                className={`message-status-icon ${msg.read ? 'read' : ''}`}
+                                title={msg.optimistic ? 'Отправка...' : (msg.read ? 'Прочитано' : 'Доставлено')}
+                            >
+                                {msg.optimistic ? (
+                                    <ClockIcon size={13} />
+                                ) : msg.read ? (
+                                    <CheckCheckIcon size={15} />
+                                ) : (
+                                    <CheckIcon size={14} />
+                                )}
                             </span>
                         )}
                     </div>
@@ -448,8 +449,13 @@ const AttachmentImage = ({ att, imageObserver, photoViewer, isPending, localUrl 
 };
 
 const FileAttachment = ({ att }) => {
+    const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+    const [summaryText, setSummaryText] = useState('');
+    const [isLoadingSummary, setIsLoadingSummary] = useState(false);
+
     const handleDownload = async (e) => {
         e.preventDefault();
+        e.stopPropagation();
         try {
             const metadata = await apiFetch(`/api/files/${att.fileId}`);
 
@@ -472,15 +478,72 @@ const FileAttachment = ({ att }) => {
         }
     };
 
+    const handleToggleAI = async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (isSummaryOpen) {
+            setIsSummaryOpen(false);
+            return;
+        }
+
+        setIsSummaryOpen(true);
+
+        if (aiSummaryCache.has(att.fileId)) {
+            setSummaryText(aiSummaryCache.get(att.fileId));
+            return;
+        }
+
+        setIsLoadingSummary(true);
+        try {
+            const data = await apiFetch(`/api/metadata/by-file-id/${att.fileId}`);
+            const text = data?.summary || 'Описание анализа пока недоступно.';
+            aiSummaryCache.set(att.fileId, text);
+            setSummaryText(text);
+        } catch (err) {
+            setSummaryText('Не удалось загрузить результат AI-анализа.');
+        } finally {
+            setIsLoadingSummary(false);
+        }
+    };
+
     return (
-        <div key={att.fileId} className="attachment-item file-attachment" title={att.fileName}>
-            <div className="file-icon">📁</div>
-            <div className="file-info">
-                <span className="file-name">{att.fileName || 'Файл'}</span>
-                <button className="download-link-btn" onClick={handleDownload}>
-                    Скачать
-                </button>
+        <div key={att.fileId} className="message-file-wrapper">
+            <div className="attachment-item file-attachment" title={att.fileName}>
+                <div className="file-icon">
+                    <FileTextIcon size={18} />
+                </div>
+                <div className="file-info">
+                    <span className="file-name">{att.fileName || 'Файл'}</span>
+                    <div className="file-attachment-actions">
+                        <button type="button" className="download-link-btn" onClick={handleDownload}>
+                            <DownloadIcon size={13} />
+                            <span>Скачать</span>
+                        </button>
+                        {att.hasAnalysis && (
+                            <button
+                                type="button"
+                                className="message-file-ai-btn"
+                                onClick={handleToggleAI}
+                                title="Показать AI-сводку"
+                            >
+                                <SparklesIcon size={11} />
+                                <span>AI</span>
+                            </button>
+                        )}
+                    </div>
+                </div>
             </div>
+
+            {isSummaryOpen && (
+                <div className="message-file-ai-summary" onClick={(e) => e.stopPropagation()}>
+                    <div className="message-file-ai-summary-header">
+                        <SparklesIcon size={12} />
+                        <span>AI-анализ файла</span>
+                    </div>
+                    <div>{isLoadingSummary ? 'Загрузка сводки...' : summaryText}</div>
+                </div>
+            )}
         </div>
     );
 };

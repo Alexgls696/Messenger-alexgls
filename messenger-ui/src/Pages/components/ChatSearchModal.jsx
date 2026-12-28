@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../utils/apiClient';
 import { imageLoader } from '../utils/imageLoader';
-import { formatDate } from '../utils/dateUtils';
+import { formatChatListTime } from '../utils/dateUtils';
+import { CloseIcon, FileTextIcon, DownloadIcon } from './Icons';
+import defaultProfile from '../images/profile-default.png';
 
 const ChatSearchModal = ({ isOpen, onClose, chatId, participantCache }) => {
     const [activeTab, setActiveTab] = useState('messages'); // 'messages' | 'attachments'
@@ -82,11 +84,8 @@ const ChatSearchModal = ({ isOpen, onClose, chatId, participantCache }) => {
             <div className="modal-content search-modal-content">
                 <div className="modal-header">
                     <h2>Поиск в чате</h2>
-                    <button className="header-icon-btn" onClick={onClose}>
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
+                    <button className="header-icon-btn" onClick={onClose} title="Закрыть">
+                        <CloseIcon size={20} />
                     </button>
                 </div>
 
@@ -173,7 +172,7 @@ const ChatSearchModal = ({ isOpen, onClose, chatId, participantCache }) => {
 
 // --- Вспомогательный компонент для сообщения ---
 const FoundMessageItem = ({ msg, senderName }) => {
-    const [avatar, setAvatar] = useState("/images/profile-default.png");
+    const [avatar, setAvatar] = useState(defaultProfile);
 
     useEffect(() => {
         apiFetch(`/api/profiles/images/user-avatar/${msg.senderId}`)
@@ -188,8 +187,8 @@ const FoundMessageItem = ({ msg, senderName }) => {
             <div className="user-item-info">
                 <div className="user-item-name">
                     {senderName || `Пользователь #${msg.senderId}`}
-                    <span style={{ fontSize: '0.7em', color: 'var(--text-placeholder)', marginLeft: '8px' }}>
-                        {formatDate(msg.createdAt)}
+                    <span style={{ fontSize: '0.74rem', color: 'var(--text-placeholder)', marginLeft: '8px', fontWeight: 400 }}>
+                        {formatChatListTime(msg.createdAt)}
                     </span>
                 </div>
                 <div className="user-item-username">{msg.content || 'Вложение'}</div>
@@ -200,24 +199,39 @@ const FoundMessageItem = ({ msg, senderName }) => {
 
 // --- Вспомогательный компонент для файла ---
 const FoundFileItem = ({ file }) => {
-    const downloadUrl = `/api/storage/proxy/download/by-id?id=${file.fileId}`;
+    const handleDownload = async () => {
+        try {
+            const metadata = await apiFetch(`/api/files/${file.fileId}`);
+            const responseData = await apiFetch(`/api/media-storage/generate-download-url`, {
+                method: 'POST',
+                body: JSON.stringify({ url: metadata.path })
+            });
+            const presignedUrl = responseData.url || responseData;
+
+            const link = document.createElement('a');
+            link.href = presignedUrl;
+            link.setAttribute('download', file.title || 'file');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (err) {
+            console.error("Ошибка скачивания файла:", err);
+            alert("Не удалось скачать файл");
+        }
+    };
 
     return (
         <div className="found-file-item">
             <div className="found-file-preview">
-                <svg className="file-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                </svg>
+                <FileTextIcon size={24} />
             </div>
             <div className="found-file-info">
                 <div className="found-file-title">{file.title || 'Без названия'}</div>
                 <div className="found-file-summary">{file.summary || 'Нет описания.'}</div>
-                <a href={downloadUrl} download={file.title} className="found-file-download-btn">
-                    Скачать
-                </a>
+                <button type="button" onClick={handleDownload} className="found-file-download-btn">
+                    <DownloadIcon size={14} />
+                    <span>Скачать</span>
+                </button>
             </div>
         </div>
     );

@@ -1,16 +1,18 @@
-version: '3.8'
 name: alexgls-messenger-prod
+
 volumes:
   security_users_data:
   messaging_db_data:
   files_db_data:
   notifications-data:
   redis-data:
+  minio_data:
   es_data:
   zookeeper_data:
   zookeeper_log:
   kafka_data:
     driver: local
+  grafana_data:
 
 networks:
   app-network:
@@ -20,7 +22,8 @@ services:
   # --- DATABASES ---
   users-auth-db:
     image: postgres:16
-    restart: always
+    container_name: users-auth-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: security_users_db
       POSTGRES_USER: ${POSTGRES_USER}
@@ -29,12 +32,18 @@ services:
       - security_users_data:/var/lib/postgresql/data
     ports:
       - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d security_users_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
     networks:
       - app-network
 
   messaging-db:
     image: postgres:16
-    restart: always
+    container_name: messaging-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: messaging_db
       POSTGRES_USER: ${POSTGRES_USER}
@@ -43,12 +52,18 @@ services:
       - messaging_db_data:/var/lib/postgresql/data
     ports:
       - "5436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d messaging_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
     networks:
       - app-network
 
   notifications-db:
     image: postgres:16
-    restart: always
+    container_name: notifications-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: notifications_db
       POSTGRES_USER: ${POSTGRES_USER}
@@ -57,12 +72,18 @@ services:
       - notifications-data:/var/lib/postgresql/data
     ports:
       - "5441:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d notifications_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
     networks:
       - app-network
 
   files-db:
     image: postgres:16
-    restart: always
+    container_name: files-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: files_db
       POSTGRES_USER: ${POSTGRES_USER}
@@ -71,13 +92,18 @@ services:
       - files_db_data:/var/lib/postgresql/data
     ports:
       - "5437:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d files_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
     networks:
       - app-network
 
   metadata-elasticsearch-db:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.11.3
     container_name: metadata-elasticsearch-db
-    restart: always
+    restart: unless-stopped
     environment:
       - node.name=es01
       - cluster.name=es-docker-cluster
@@ -88,20 +114,20 @@ services:
       - "9200:9200"
     volumes:
       - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+      start_period: 15s
     networks:
       - app-network
-
-    healthcheck:
-      test: [ "CMD-SHELL", "curl -s http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s || exit 1" ]
-      interval: 5s       # Как часто проводить проверку
-      timeout: 5s        # Время ожидания ответа на проверку
-      retries: 20        # Сколько раз пытаться, прежде чем пометить контейнер как unhealthy
-      start_period: 15s  # Время "разгона" после старта, во время которого неудачи не считаются ошибками
 
   # --- INFRASTRUCTURE ---
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.4
-    restart: always
+    container_name: zookeeper
+    restart: unless-stopped
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_DATA_DIR: /var/lib/zookeeper/data
@@ -109,14 +135,21 @@ services:
     volumes:
       - zookeeper_data:/var/lib/zookeeper/data
       - zookeeper_log:/var/lib/zookeeper/log
+    healthcheck:
+      test: ["CMD-SHELL", "cub zk-ready localhost:2181 5"]
+      interval: 5s
+      timeout: 10s
+      retries: 15
     networks:
       - app-network
 
   kafka:
     image: confluentinc/cp-kafka:7.4.4
-    restart: always
+    container_name: kafka
+    restart: unless-stopped
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_healthy
     ports:
       - "29092:29092"
     environment:
@@ -128,26 +161,60 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     volumes:
       - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 15s
     networks:
       - app-network
 
   connections-redis:
     image: redis:6.2.6-alpine
     container_name: redis
+    restart: unless-stopped
     ports:
       - "6379:6379"
-    command: [ "redis-server", "--requirepass", "AS04SERa1", "--notify-keyspace-events", "Ex" ]
+    command: ["redis-server", "--requirepass", "${CONNECTIONS_REDIS_PASSWORD}", "--notify-keyspace-events", "Ex"]
     volumes:
       - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${CONNECTIONS_REDIS_PASSWORD} ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
     networks:
       - app-network
 
+  minio:
+    image: pgsty/minio:latest
+    container_name: minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin123}
+      MINIO_API_CORS_ALLOW_ORIGIN: "*"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - app-network
 
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
+    restart: unless-stopped
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
       - "9090:9090"
     networks:
@@ -156,19 +223,233 @@ services:
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
-       - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
     networks:
-       - app-network
+      - app-network
 
   # --- MICROSERVICES ---
+  auth-service:
+    build: ./AuthService
+    container_name: auth-service
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://users-auth-db:5432/security_users_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - AUTH_SERVICE_URL=http://auth-service:8085
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - NOTIFICATION_SECRET=${NOTIFICATION_SECRET}
+    depends_on:
+      users-auth-db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8085/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 25s
+    networks:
+      - app-network
+
+  connections-service:
+    build: ./ConnectionsService
+    container_name: connections-service
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
+      - AUTH_SERVICE_URL=http://auth-service:8085
+      - MESSAGES_STORAGE_SERVICE=http://messages-service:8087
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - CONNECTIONS_REDIS_DB_URL=connections-redis
+      - CONNECTIONS_REDIS_DB_PASSWORD=${CONNECTIONS_REDIS_PASSWORD}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      connections-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8086/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 25s
+    networks:
+      - app-network
+
+  messages-service:
+    build: ./MessageStorageService
+    container_name: messages-service
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://messaging-db:5432/messaging_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - AUTH_SERVICE_URL=http://auth-service:8085
+      - CONNECTIONS_SERVICE=http://connections-service:8086
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - AES_KEY=${AES_KEY}
+      - HMAC_KEY=${HMAC_KEY}
+    depends_on:
+      messaging-db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8087/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 25s
+    networks:
+      - app-network
+
+  db-content-storage-service:
+    build: ./ContentStorageService
+    container_name: db-content-storage-service
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://files-db:5432/files_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - AUTH_SERVICE_URL=http://auth-service:8085
+      - MESSAGE_STORAGE_SERVICE=http://messages-service:8087
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-alexgls-messenger-media}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY:-minioadmin}
+      - S3_SECRET_KEY=${S3_SECRET_KEY:-minioadmin123}
+      - S3_REGION=${S3_REGION:-us-east-1}
+      - S3_ENDPOINT=http://minio:9000
+      - S3_PUBLIC_ENDPOINT=${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+    depends_on:
+      files-db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8089/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 25s
+    networks:
+      - app-network
+
+  notifications-service:
+    build: ./NotificationsService
+    container_name: notifications-service
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://notifications-db:5432/notifications_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - AUTH_SERVICE_URL=http://auth-service:8085
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - MESSAGE_STORAGE_SERVICE=http://messages-service:8087
+      - NOTIFICATION_SECRET=${NOTIFICATION_SECRET}
+    depends_on:
+      notifications-db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8091/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 25s
+    networks:
+      - app-network
+
+  search-data-service:
+    build: ./SearchDataService
+    container_name: search-data-service
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
+      - AUTH_SERVICE_URL=http://auth-service:8085
+      - MESSAGES_SERVICE_URL=http://messages-service:8087
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      messages-service:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  content-analysis-service:
+    build: ./ContentAnalysisService
+    container_name: content-analysis-service
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
+      - AUTH_SERVICE_URL=http://auth-service:8085
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - SBER_AUTH_TOKEN=${SBER_AUTH}
+      - GIGACHAT_SCOPE=${GIGACHAT_SCOPE:-GIGACHAT_API_PERS}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-alexgls-messenger-media}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY:-minioadmin}
+      - S3_SECRET_KEY=${S3_SECRET_KEY:-minioadmin123}
+      - S3_REGION=${S3_REGION:-us-east-1}
+      - S3_ENDPOINT=http://minio:9000
+    depends_on:
+      kafka:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  metadata-service:
+    build: ./MetadataStorageService
+    container_name: metadata-service
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
+      - SPRING_ELASTICSEARCH_URIS=metadata-elasticsearch-db:9200
+      - SPRING_ELASTICSEARCH_USERNAME=elastic
+      - SPRING_ELASTICSEARCH_PASSWORD=elastic
+      - AUTH_SERVICE_URL=http://auth-service:8085
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    depends_on:
+      metadata-elasticsearch-db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    networks:
+      - app-network
+
   api-gateway-service:
     build: ./ApiGatewayService
+    container_name: api-gateway-service
+    restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx384m}
       - SPRING_PROFILES_ACTIVE=prod
       - AUTH_SERVICE_URL=http://auth-service:8085
       - MESSAGING_SERVICE_URL=http://messages-service:8087
@@ -181,145 +462,51 @@ services:
       - NOTIFICATIONS_SERVICE_URL=http://notifications-service:8091
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
     depends_on:
-      - auth-service
-      - messages-service
+      auth-service:
+        condition: service_healthy
+      messages-service:
+        condition: service_healthy
+      connections-service:
+        condition: service_healthy
+      db-content-storage-service:
+        condition: service_healthy
+      notifications-service:
+        condition: service_healthy
+      search-data-service:
+        condition: service_started
+      content-analysis-service:
+        condition: service_started
+      metadata-service:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 25s
     networks:
       - app-network
 
-  auth-service:
-    build: ./AuthService
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://users-auth-db:5432/security_users_db
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
-      - AUTH_SERVICE_URL=http://auth-service:8085
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - NOTIFICATION_SECRET=${NOTIFICATION_SECRET}
-    depends_on:
-      - users-auth-db
-      - kafka
-    networks:
-      - app-network
-
-  connections-service:
-    build: ./ConnectionsService
-    container_name: connections-service
-    environment:
-      - AUTH_SERVICE_URL=http://auth-service:8085
-      - MESSAGES_STORAGE_SERVICE=http://messages-service:8087
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - CONNECTIONS_REDIS_DB_URL=connections-redis
-      - CONNECTIONS_REDIS_DB_PASSWORD=${CONNECTIONS_REDIS_PASSWORD}
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
-    depends_on:
-      - kafka
-      - connections-redis
-    networks:
-      - app-network
-
-  messages-service:
-    build: ./MessageStorageService
-    container_name: messages-service
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://messaging-db:5432/messaging_db
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
-      - AUTH_SERVICE_URL=http://auth-service:8085
-      - CONNECTIONS_SERVICE=http://connections-service:8086
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - AES_KEY=${AES_KEY}
-      - HMAC_KEY=${HMAC_KEY}
-    depends_on:
-      - messaging-db
-      - kafka
-    networks:
-      - app-network
-
-  db-content-storage-service:
-    build: ./ContentStorageService
-    container_name: db-content-storage-service
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://files-db:5432/files_db
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
-      - AUTH_SERVICE_URL=http://auth-service:8085
-      - MESSAGE_STORAGE_SERVICE=http://messages-service:8087
-      - AWS_BUCKET_NAME=${AWS_BUCKET_NAME}
-      - AWS_ACCESS_KEY=${AWS_ACCESS_KEY}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-    depends_on:
-      - files-db
-    networks:
-      - app-network
-
-  notifications-service:
-    build: ./NotificationsService
-    container_name: notifications-service
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://notifications-db:5432/notifications_db
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
-      - AUTH_SERVICE_URL=http://auth-service:8085
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - MESSAGE_STORAGE_SERVICE=http://messages-service:8087
-      - NOTIFICATION_SECRET=${NOTIFICATION_SECRET}
-    depends_on:
-      - notifications-db
-      - kafka
-    networks:
-      - app-network
-
-  search-data-service:
-    build: ./SearchDataService
-    container_name: search-data-service
-    environment:
-      - AUTH_SERVICE_URL=http://auth-service:8085
-      - MESSAGES_SERVICE_URL=http://messages-service:8087
-    networks:
-      - app-network
-
-  content-analysis-service:
-    build: ./ContentAnalysisService
-    container_name: content-analysis-service
-    environment:
-      - AUTH_SERVICE_URL=http://auth-service:8085
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - SBER_AUTH_TOKEN=${SBER_AUTH}
-    depends_on:
-      - kafka
-    networks:
-      - app-network
-
-  metadata-service:
-    build: ./MetadataStorageService
-    container_name: metadata-service
-    environment:
-      - SPRING_ELASTICSEARCH_URIS=metadata-elasticsearch-db:9200
-      - SPRING_ELASTICSEARCH_USERNAME=elastic
-      - SPRING_ELASTICSEARCH_PASSWORD=elastic
-      - AUTH_SERVICE_URL=http://auth-service:8085
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-
-    depends_on:
-      metadata-elasticsearch-db:
-        condition: service_healthy  # Ждем, пока отработает healthcheck базы
-      kafka:
-        condition: service_started  # Для Kafka достаточно просто запуска контейнера
-
-    networks:
-      - app-network
-
+  # --- FRONTEND ---
   frontend:
     build:
-      context: messenger-ui
+      context: ./messenger-ui
       dockerfile: Dockerfile
+      args:
+        VITE_GATEWAY_URL: ${VITE_GATEWAY_URL:-}
     container_name: frontend
-    ports:
-      - "80:80"
     restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
     depends_on:
-      - api-gateway-service
-    volumes:
-      - ./messenger-ui/cert:/etc/nginx/ssl:ro
+      api-gateway-service:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     networks:
       - app-network

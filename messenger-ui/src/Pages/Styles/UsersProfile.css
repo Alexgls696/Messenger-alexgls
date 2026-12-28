@@ -1,92 +1,86 @@
 /*
  * ===================================================================
- *  СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ И ВЛОЖЕНИЙ
- *  (с исправленной сеткой и поддержкой тем)
+ *  СТИЛИ ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ И ВЛОЖЕНИЙ
  * ===================================================================
  */
 
-/* --- Основной контейнер модального окна --- */
 .user-profile-body {
     max-height: 75vh;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 25px;
-    padding: 25px;
+    gap: 20px;
+    padding: 20px 22px;
 }
 
-.user-profile-body::-webkit-scrollbar {
-    width: 6px;
-}
-
-.user-profile-body::-webkit-scrollbar-thumb {
-    background-color: var(--border-primary);
-    border-radius: 3px;
-}
-
-.user-profile-body::-webkit-scrollbar-track {
-    background-color: var(--bg-secondary);
-}
-
-/* --- Секция с информацией о профиле --- */
 .profile-header {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
     flex-shrink: 0;
 }
 
 .profile-avatar {
-    width: 100px;
-    height: 100px;
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid var(--surface-primary);
-    box-shadow: 0 2px 8px var(--shadow-primary);
+    border: 2px solid var(--border-primary);
+    box-shadow: 0 4px 12px var(--shadow-primary);
+    flex-shrink: 0;
+}
+
+.profile-group-avatar-badge {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background-color: var(--surface-accent);
+    color: var(--accent-primary);
+    border: 2px solid var(--border-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 .profile-details {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+    min-width: 0;
 }
 
 .profile-info-item {
-    font-size: 1em;
+    font-size: 0.94rem;
     color: var(--text-secondary);
 }
 
 .profile-info-item strong {
     color: var(--text-primary);
-    margin-right: 8px;
+    margin-right: 6px;
 }
 
 .photos-section,
 .attachments-section {
-    padding-top: 20px;
-    margin-bottom: 10px;
-    /* Добавляем отступ между секциями */
+    padding-top: 18px;
     border-top: 1px solid var(--border-secondary);
     width: 100%;
     position: relative;
-    /* Создаем контекст наслоения */
     display: block;
 }
 
 .profile-section-title {
-    font-size: 1.2em;
+    font-size: 1rem;
     font-weight: 600;
-    margin-bottom: 15px;
+    margin: 0 0 12px 0;
     color: var(--text-primary);
 }
 
 .photos-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
     gap: 10px;
     width: 100%;
-    margin-bottom: 20px;
-    /* Отступ до следующей секции */
 }
 
 .profile-image-item {
@@ -94,7 +88,7 @@
     width: 100%;
     padding-top: 100%;
     background-color: var(--surface-secondary);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     cursor: pointer;
     z-index: 1;
@@ -111,34 +105,33 @@
     display: block;
 }
 
-/* --- Вкладки для переключения вложений --- */
+/* Вкладки вложений */
 .attachments-tabs {
     display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--border-primary);
-    padding-bottom: 10px;
-
+    gap: 6px;
+    margin-bottom: 16px;
+    padding: 4px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-secondary);
     position: sticky;
     top: 0;
     z-index: 10;
-    background-color: var(--surface-primary);
-    /* Обязательно фон, чтобы под кнопками не просвечивали фото */
 }
 
 .attachments-tabs .tab-btn {
-    padding: 8px 16px;
+    flex: 1;
+    padding: 7px 12px;
     border: none;
     background-color: transparent;
     cursor: pointer;
-    font-size: 1em;
+    font-size: 0.88rem;
+    font-weight: 600;
     color: var(--text-secondary);
-    border-radius: 18px;
-    transition: all 0.2s ease;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .attachments-tabs .tab-btn:hover {
-    background-color: var(--surface-secondary);
     color: var(--text-primary);
 }
 
@@ -147,178 +140,198 @@
     color: var(--text-on-accent);
 }
 
-/* --- Контейнер для отображения вложений --- */
 #attachmentsContent {
-    min-height: 250px;
+    min-height: 200px;
     width: 100%;
     position: relative;
     z-index: 1;
 }
 
-/* --- СЕТКА ДЛЯ ВЛОЖЕНИЙ (ИСПРАВЛЕНО) --- */
 .attachments-grid {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
     gap: 10px;
 }
 
 .attachments-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    /* Расстояние между файлами в списке */
+    gap: 10px;
+    width: 100%;
 }
-/* Общий контейнер для списка файлов (документов) */
+
+/* Карточка файла в списке вложений профиля */
+.attachment-list-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-secondary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-secondary);
+    transition: border-color 0.18s ease;
+    overflow: hidden;
+}
+
+.attachment-list-card:hover {
+    border-color: var(--accent-primary);
+}
+
 .attachment-list-item {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 14px;
-    background: var(--surface-secondary);
-    border-radius: 12px;
-    margin-top: 4px;
-    border: 1px solid var(--border-secondary);
-    transition: all 0.2s ease;
+    padding: 11px 14px;
     max-width: 100%;
 }
 
-/* Эффект при наведении на плашку файла */
-.attachment-list-item:hover {
-    filter: brightness(0.97);
-    border-color: var(--accent-primary);
-}
-
-/* Иконка файла (📄) */
 .attachment-list-item .file-icon {
-    font-size: 1.8em;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-accent);
+    color: var(--accent-primary);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
 
-/* Контейнер с именем и кнопками */
 .attachment-list-item .file-info {
     flex: 1;
     display: flex;
-    flex-direction: column; /* Имя сверху, действия снизу */
+    flex-direction: column;
     gap: 4px;
     overflow: hidden;
+    min-width: 0;
 }
 
-/* Имя файла с обрезкой длинного текста */
 .attachment-list-item .file-name {
     font-weight: 500;
-    font-size: 0.95em;
+    font-size: 0.92rem;
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* Контейнер действий (AI + Скачать) */
 .attachment-list-item .file-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
-/* Иконка AI анализа */
-.attachment-list-item .ai-icon {
-    background: #6366f1; /* Красивый индиго */
-    color: white;
-    padding: 2px 6px;
-    border-radius: 6px;
-    font-size: 0.7em;
-    font-weight: 800;
-    cursor: help;
+.ai-badge-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent-ai-bg);
+    color: var(--accent-ai);
+    border: 1px solid transparent;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
     text-transform: uppercase;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    letter-spacing: 0.02em;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-/* Кнопка скачивания (вместо обычной ссылки) */
-.download-link-btn {
+.ai-badge-btn:hover,
+.ai-badge-btn.active {
+    background: var(--accent-ai);
+    color: #ffffff;
+}
+
+.attachment-ai-panel {
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border-secondary);
+    background: var(--surface-primary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    animation: fadeHeaderIn 0.16s ease;
+}
+
+.attachment-ai-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent-ai);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 4px;
+}
+
+.attachment-list-item .download-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     background: transparent;
     border: none;
     padding: 0;
     color: var(--accent-primary);
-    font-size: 0.85em;
+    font-size: 0.83rem;
     font-weight: 600;
     cursor: pointer;
-    text-decoration: underline;
-    transition: color 0.2s ease;
+    text-decoration: none;
+    transition: color 0.15s ease;
 }
 
-.download-link-btn:hover {
+.attachment-list-item .download-link-btn:hover {
     color: var(--accent-primary-hover);
+    text-decoration: underline;
 }
 
-/* Стили для видео-вложений */
+.attachment-tile-ai-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent-ai);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.error-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--accent-negative);
+    background: var(--surface-secondary);
+}
+
 .video-attachment {
     max-width: 400px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     background: #000;
     line-height: 0;
 }
 
-/* Адаптация под ТЕМНУЮ тему */
-body[data-theme="dark"] .attachment-list-item {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.1);
-}
-
-/* Адаптация внутри ОТПРАВЛЕННЫХ сообщений (на синем фоне) */
-.message.sent .attachment-list-item {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.2);
-}
-
-.message.sent .file-name {
-    color: #fff;
-}
-
-.message.sent .download-link-btn {
-    color: #fff;
-    opacity: 0.9;
-}
-
-.message.sent .ai-icon {
-    background: #fff;
-    color: var(--accent-primary);
-}
-
-#attachment-tooltip {
-    position: absolute;
-    z-index: 3000;
-    /* Выше модального окна */
-    max-width: 300px;
-    padding: 10px;
-    background-color: var(--surface-primary);
-    border: 1px solid var(--border-primary);
-    border-radius: 8px;
-    box-shadow: 0 4px 12px var(--shadow-primary);
-    font-size: 0.9em;
-    color: var(--text-primary);
-
-    /* Скрыта по умолчанию */
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.2s, visibility 0.2s;
-}
-
-#attachment-tooltip.visible {
-    opacity: 1;
-    visibility: visible;
-}
-
 .group-actions {
     display: flex;
     flex-direction: row;
+    gap: 2px;
 }
-
 
 @media (max-width: 768px) {
     .attachments-list {

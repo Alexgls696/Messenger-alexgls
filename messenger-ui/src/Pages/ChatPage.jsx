@@ -20,8 +20,14 @@ import BlackListModal from './components/BlackListModal';
 import { useChatWebSocket } from '../hooks/useChatWebSocket';
 
 import ContextMenu from './components/ContextMenu';
-
-
+import {
+    PinIcon,
+    TrashIcon,
+    ReplyIcon,
+    CheckSquareIcon,
+    CopyIcon,
+    EditIcon,
+} from './components/Icons';
 
 import useSound from 'use-sound';
 import messageSound from '../sound/message.mp3'
@@ -34,13 +40,7 @@ import './Styles/Group.css'
 import './Styles/SearchModal.css'
 import './Styles/auth.css';
 
-
-import styled from 'styled-components'; //Для создания компонентов со стилями
 import DeleteMessagesConfirmationModal from './components/DeleteMessagesConfirmationModal';
-
-const modal = styled.div`
-
-`
 
 const API_BASE_URL = ""
 
@@ -425,9 +425,15 @@ function ChatPage() {
             options: [
                 {
                     label: chat.pinned ? 'Открепить' : 'Закрепить',
+                    icon: <PinIcon size={16} />,
                     action: () => handlePinnedChatAction(chat)
                 },
-                { label: 'Удалить чат', danger: true, action: () => deleteChat(chat.chatId) }
+                {
+                    label: 'Удалить чат',
+                    icon: <TrashIcon size={16} />,
+                    danger: true,
+                    action: () => deleteChat(chat.chatId)
+                }
             ]
         });
     }, [deleteChat]);
@@ -440,12 +446,13 @@ function ChatPage() {
 
         const options = [];
 
-        options.push({ label: 'Ответить', action: () => setReplyingTo(msg) });
-        options.push({ label: 'Выделить', action: () => { setSelectionMode(true); setFirstSelectedMessage(msg) } });
+        options.push({ label: 'Ответить', icon: <ReplyIcon size={16} />, action: () => setReplyingTo(msg) });
+        options.push({ label: 'Выделить', icon: <CheckSquareIcon size={16} />, action: () => { setSelectionMode(true); setFirstSelectedMessage(msg) } });
 
         if (msg.content) {
             options.push({
                 label: 'Копировать текст',
+                icon: <CopyIcon size={16} />,
                 action: () => {
                     navigator.clipboard.writeText(msg.content)
                         .then(() => {
@@ -461,12 +468,14 @@ function ChatPage() {
         if (isSentByMe && msg.type === 'TEXT') {
             options.push({
                 label: 'Изменить',
+                icon: <EditIcon size={16} />,
                 action: () => setEditingMessage(msg)
             });
         }
 
         options.push({
             label: 'Удалить у себя',
+            icon: <TrashIcon size={16} />,
             danger: true,
             action: () => deleteMessages([msg.id], false, 'Вы действительно хотите удалить это сообщение? Это действие необратимо.')
         });
@@ -475,6 +484,7 @@ function ChatPage() {
         if (isSentByMe) {
             options.push({
                 label: 'Удалить у всех',
+                icon: <TrashIcon size={16} />,
                 danger: true,
                 action: () => deleteMessages([msg.id], true, 'Вы действительно хотите удалить это сообщение? Это действие необратимо.')
             });
@@ -586,6 +596,8 @@ function ChatPage() {
                     isForbidden={isForbidden}
                     setIsForbidden={setIsForbidden}
                     isMobile={isMobile}
+                    onSearchUsersClick={() => setIsUserSearchOpen(true)}
+                    onCreateGroupClick={() => setIsCreateGroupOpen(true)}
 
                 />
 

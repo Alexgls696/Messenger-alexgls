@@ -1,56 +1,95 @@
 /*
  * ===================================================================
- *  1. ПЕРЕМЕННЫЕ ТЕМЫ (Light / Dark)
+ *  1. ЕДИНАЯ СИСТЕМА ТОКЕНОВ И ТЕМ (Light / Dark)
  * ===================================================================
  */
 
 :root,
 body[data-theme="light"] {
-    --bg-primary: #f5f7fa;
-    --bg-secondary: #f9f9f9;
+    color-scheme: light;
+
+    --bg-primary: #eef2f6;
+    --bg-secondary: #f8fafc;
     --surface-primary: #ffffff;
-    --surface-secondary: #f0f4f8;
-    --surface-accent: #e1f0ff;
-    --text-primary: #2c3e50;
-    --text-secondary: #555555;
-    --text-placeholder: #888888;
+    --surface-secondary: #f1f5f9;
+    --surface-secondary-alpha: rgba(37, 99, 235, 0.06);
+    --surface-accent: #e0edff;
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-placeholder: #94a3b8;
     --text-on-accent: #ffffff;
-    --border-primary: #dddddd;
-    --border-secondary: #eeeeee;
-    --accent-primary: #3498db;
-    --accent-primary-hover: #2980b9;
+
+    --border-primary: #dce3ec;
+    --border-secondary: #e9eef5;
+
+    --accent-primary: #2563eb;
+    --accent-primary-hover: #1d4ed8;
     --accent-positive: #10b981;
     --accent-positive-hover: #059669;
-    --accent-negative: #f43f5e;
-    --accent-negative-hover: #e11d48;
+    --accent-negative: #ef4444;
+    --accent-negative-hover: #dc2626;
+    --accent-ai: #6366f1;
+    --accent-ai-bg: rgba(99, 102, 241, 0.12);
 
-    --shadow-primary: rgba(0, 0, 0, 0.1);
-    --context-menu-danger-hover: #fff1f0;
-    --skeleton-base: #e0e0e0;
-    --skeleton-shine: #f0f0f0;
+    --focus-ring: rgba(37, 99, 235, 0.22);
+    --shadow-primary: rgba(15, 23, 42, 0.08);
+    --shadow-elevated: rgba(15, 23, 42, 0.16);
+    --context-menu-danger-hover: #fef2f2;
+
+    --message-sent-bg: #2563eb;
+    --message-sent-text: #ffffff;
+    --message-received-bg: #eef2f7;
+    --message-received-text: #0f172a;
+
+    --skeleton-base: #e2e8f0;
+    --skeleton-shine: #f1f5f9;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
 }
 
 body[data-theme="dark"] {
-    --bg-primary: #121212;
-    --bg-secondary: #1e1e1e;
-    --surface-primary: #2c2c2c;
-    --surface-secondary: #3a3a3a;
-    --surface-accent: #003c75;
-    --text-primary: #e0e0e0;
-    --text-secondary: #a0a0a0;
-    --text-placeholder: #888888;
-    --border-primary: #444444;
-    --border-secondary: #333333;
-    --accent-primary: #008cff;
-    --accent-primary-hover: #3aa6ff;
+    color-scheme: dark;
+
+    --bg-primary: #0e1117;
+    --bg-secondary: #151922;
+    --surface-primary: #1b202c;
+    --surface-secondary: #242a38;
+    --surface-secondary-alpha: rgba(59, 130, 246, 0.12);
+    --surface-accent: rgba(59, 130, 246, 0.18);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-placeholder: #64748b;
+    --text-on-accent: #ffffff;
+
+    --border-primary: #2c3345;
+    --border-secondary: #222836;
+
+    --accent-primary: #3b82f6;
+    --accent-primary-hover: #60a5fa;
     --accent-positive: #10b981;
     --accent-positive-hover: #34d399;
-    --accent-negative: #db2f49;
-    --accent-negative-hover: #f43f5e;
-    --shadow-primary: rgba(0, 0, 0, 0.4);
-    --context-menu-danger-hover: #4a2b2b;
-    --skeleton-base: #3a3a3a;
-    --skeleton-shine: #4a4a4a;
+    --accent-negative: #f43f5e;
+    --accent-negative-hover: #fb7185;
+    --accent-ai: #818cf8;
+    --accent-ai-bg: rgba(129, 140, 248, 0.16);
+
+    --focus-ring: rgba(59, 130, 246, 0.28);
+    --shadow-primary: rgba(0, 0, 0, 0.35);
+    --shadow-elevated: rgba(0, 0, 0, 0.55);
+    --context-menu-danger-hover: rgba(244, 63, 94, 0.14);
+
+    --message-sent-bg: #2563eb;
+    --message-sent-text: #ffffff;
+    --message-received-bg: #242a38;
+    --message-received-text: #f1f5f9;
+
+    --skeleton-base: #262c3a;
+    --skeleton-shine: #31394b;
 }
 
 /*
@@ -65,16 +104,14 @@ body[data-theme="dark"] {
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg-primary);
     color: var(--text-primary);
-    transition: background-color 0.2s, color 0.2s;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-/* 
-   Запрещаем системный скролл и "резину" на самом верхнем уровне.
-   overscroll-behavior: none — современный способ отключить bounce-эффект.
-*/
 html,
 body {
     height: 100%;
@@ -95,16 +132,15 @@ body {
     flex-direction: column;
 }
 
-/* Главный контейнер */
 .container {
     display: flex;
     flex-direction: column;
     width: 100%;
     height: 100dvh;
-    max-width: 1920px;
+    max-width: 1680px;
     margin: 0 auto;
     position: relative;
-    padding: 0 80px 20px 80px;
+    padding: 0 24px 16px 24px;
     box-sizing: border-box;
     overflow: hidden;
 }
@@ -114,14 +150,12 @@ body {
 .modal-body {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    /* Плавный скролл для iOS */
     touch-action: pan-y;
 }
 
-/* Универсальный скроллбар */
 * {
     scrollbar-width: thin;
-    scrollbar-color: var(--border-primary) var(--surface-primary);
+    scrollbar-color: var(--border-primary) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -142,6 +176,15 @@ body {
     display: none !important;
 }
 
+.placeholder {
+    color: var(--text-placeholder);
+    font-size: 0.92rem;
+    text-align: center;
+    padding: 16px 8px;
+    margin: 0;
+    grid-column: 1 / -1;
+}
+
 /*
  * ===================================================================
  *  3. МОДАЛЬНЫЕ ОКНА
@@ -154,7 +197,9 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(8, 12, 20, 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -165,24 +210,25 @@ body {
     background: var(--surface-primary);
     width: 95%;
     max-width: 550px;
-    border-radius: 24px;
-    box-shadow: 0 10px 30px var(--shadow-primary);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-primary);
+    box-shadow: 0 20px 50px var(--shadow-elevated);
     display: flex;
     flex-direction: column;
     max-height: 90vh;
     overflow: hidden;
-    animation: modalAppear 0.2s ease-out;
+    animation: modalAppear 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes modalAppear {
     from {
         opacity: 0;
-        transform: scale(0.95);
+        transform: scale(0.96) translateY(6px);
     }
 
     to {
         opacity: 1;
-        transform: scale(1);
+        transform: scale(1) translateY(0);
     }
 }
 
@@ -190,19 +236,27 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px 20px;
+    padding: 16px 22px;
     border-bottom: 1px solid var(--border-secondary);
     background-color: var(--bg-secondary);
 }
 
+.modal-header h2,
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
 .modal-body {
-    padding: 20px;
+    padding: 20px 22px;
     overflow-y: auto;
     flex-grow: 1;
 }
 
 .modal-footer {
-    padding: 15px 20px;
+    padding: 14px 22px;
     border-top: 1px solid var(--border-secondary);
     background-color: var(--bg-secondary);
     display: flex;
@@ -232,42 +286,36 @@ body {
     z-index: 9999;
     background: var(--surface-primary);
     border: 1px solid var(--border-primary);
-    box-shadow: 0 8px 20px var(--shadow-primary);
-    border-radius: 12px;
-    padding: 5px;
-    min-width: 180px;
+    box-shadow: 0 12px 32px var(--shadow-elevated);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    min-width: 200px;
 }
 
 .context-menu {
     position: fixed;
+    transition: opacity 0.1s ease-out, transform 0.1s ease-out;
+    transform-origin: top left;
 }
-
-/* Фиксировано для координат мыши */
 
 .context-menu-item,
 .dropdown-item {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
-    border-radius: 8px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    font-size: 0.9em;
+    font-size: 0.9rem;
+    font-weight: 500;
     color: var(--text-primary);
-    transition: background-color 0.1s;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.context-menu {
-    position: fixed;
-    z-index: 9999;
-    background: var(--surface-primary);
-    border: 1px solid var(--border-primary);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-    border-radius: 12px;
-    padding: 5px;
-    min-width: 180px;
-    transition: opacity 0.1s ease-out, transform 0.1s ease-out;
-    transform-origin: top left;
+.context-menu-item svg,
+.dropdown-item svg {
+    flex-shrink: 0;
+    color: var(--text-secondary);
 }
 
 .context-menu-item:hover,
@@ -275,65 +323,51 @@ body {
     background-color: var(--surface-secondary);
 }
 
+.context-menu-item:hover svg,
+.dropdown-item:hover svg {
+    color: var(--text-primary);
+}
+
 .context-menu-item.danger,
 .dropdown-item.danger {
     color: var(--accent-negative);
 }
 
-.context-menu-item.danger:hover {
+.context-menu-item.danger svg,
+.dropdown-item.danger svg {
+    color: var(--accent-negative);
+}
+
+.context-menu-item.danger:hover,
+.dropdown-item.danger:hover {
     background-color: var(--context-menu-danger-hover);
 }
 
 .attachment-tooltip {
     position: fixed;
     z-index: 4000;
-
-    max-width: 320px;
+    max-width: 340px;
     width: max-content;
-
-    /* Оформление */
     background-color: var(--surface-primary);
     color: var(--text-primary);
     padding: 12px 16px;
-    border-radius: 24px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-primary);
-
-    /* Тень для эффекта "парения" над контентом */
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-
-    /* Типографика */
-    font-size: 0.9em;
+    box-shadow: 0 12px 32px var(--shadow-elevated);
+    font-size: 0.88rem;
     line-height: 1.5;
     text-align: left;
     word-wrap: break-word;
-
-    /* Анимация появления */
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-
-    /* Чтобы тултип не мешал кликам, если мышь случайно попадет на него */
+    transition: opacity 0.18s ease, transform 0.18s ease;
     pointer-events: none;
 }
 
-/* Состояние, когда тултип активен */
 .attachment-tooltip.visible {
     opacity: 1;
     visibility: visible;
 }
-
-/* Небольшой декоративный "хвостик" снизу тултипа */
-.attachment-tooltip::after {
-    content: '';
-    position: absolute;
-    bottom: -6px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-top: 6px solid var(--border-primary);
-}
-
 
 /*
  * ===================================================================
@@ -342,17 +376,17 @@ body {
  */
 
 .header-icon-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     border: none;
     background-color: transparent;
     cursor: pointer;
     color: var(--text-secondary);
-    transition: all 0.2s;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.1s ease;
 }
 
 .header-icon-btn:hover {
@@ -360,15 +394,20 @@ body {
     color: var(--text-primary);
 }
 
+.header-icon-btn:active {
+    transform: scale(0.94);
+}
+
 .search-input {
     flex-grow: 1;
-    padding: 12px;
+    padding: 11px 14px;
     border: 1px solid var(--border-primary);
-    border-radius: 18px;
-    font-size: 1em;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    font-family: inherit;
     background-color: var(--surface-secondary);
     color: var(--text-primary);
-    transition: border-color 0.2s;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
     outline: none;
 }
 
@@ -378,6 +417,7 @@ body {
 
 .search-input:focus {
     border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .auth-loading-screen {

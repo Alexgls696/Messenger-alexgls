@@ -7,7 +7,8 @@ import AttachmentItem from './AttachmentItem';
 import { toast } from 'react-toastify';
 import ConfirmationModal from './ConfirmationModal';
 
-import defaultProfileImage from '../images/profile-default.png'
+import defaultProfileImage from '../images/profile-default.png';
+import { CloseIcon, LockIcon, BanIcon } from './Icons';
 
 const UserProfileModal = ({ isOpen, onClose, id, chatId, name, imageObserver, currentUserId, blacklistUpdate }) => {
     const [profileData, setProfileData] = useState(null);
@@ -168,33 +169,19 @@ const UserProfileModal = ({ isOpen, onClose, id, chatId, name, imageObserver, cu
                 <div className="modal-header">
                     <h3>Профиль: {name}</h3>
                     <div className="header-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: 'auto' }}>
-                        {/* Кнопка блокировки/разблокировки в виде SVG */}
                         {id && Number(id) !== Number(currentUserId) && (
                             <button
                                 className="header-icon-btn"
                                 onClick={() => setIsConfirmBlockOpen(true)}
                                 title={isBlocked ? "Разблокировать пользователя" : "Заблокировать пользователя"}
-                                style={{ color: isBlocked ? '#ff4d4f' : 'inherit' }}
+                                style={{ color: isBlocked ? 'var(--accent-negative)' : undefined }}
                                 disabled={isBlocking}
                             >
-                                {isBlocked ? (
-                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                    </svg>
-                                ) : (
-                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-                                    </svg>
-                                )}
+                                {isBlocked ? <LockIcon size={20} /> : <BanIcon size={20} />}
                             </button>
                         )}
                         <button className="header-icon-btn" onClick={onClose} title="Закрыть">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                            </svg>
+                            <CloseIcon size={20} />
                         </button>
                     </div>
                 </div>

@@ -1,8 +1,18 @@
 server:
   port: 8080
+  forward-headers-strategy: native
 
 frontend:
-  cors-address-list: "http://localhost:5173"
+  cors-address-list: ${CORS_ALLOWED_ORIGINS:http://localhost,http://localhost:80,http://localhost:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus, health, info
+  metrics:
+    tags:
+      application: ${spring.application.name}
 
 
 spring:

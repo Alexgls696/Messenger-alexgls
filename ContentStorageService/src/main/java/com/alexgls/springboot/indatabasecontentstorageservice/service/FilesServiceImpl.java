@@ -20,6 +20,8 @@ public class FilesServiceImpl implements FilesService {
 
     private final MessageStorageRestClient messageStorageRestClient;
 
+    private final S3MediaStorageService s3MediaStorageService;
+
     @Override
     public FileMetadata findById(int id, int userId, String token) {
         FileMetadata fileMetadata = filesRepository.findById(id)
@@ -37,7 +39,16 @@ public class FilesServiceImpl implements FilesService {
 
     @Override
     public void deleteById(int id) {
-        filesRepository.deleteById(id);
+        filesRepository.findById(id).ifPresent(fileMetadata -> {
+            if (fileMetadata.getPath() != null && !fileMetadata.getPath().isBlank()) {
+                try {
+                    s3MediaStorageService.deleteFile(fileMetadata.getPath());
+                } catch (Exception e) {
+                    log.warn("Failed to delete object '{}' from S3 storage: {}", fileMetadata.getPath(), e.getMessage());
+                }
+            }
+            filesRepository.delete(fileMetadata);
+        });
     }
 
     @Override

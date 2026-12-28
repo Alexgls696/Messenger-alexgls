@@ -1,7 +1,8 @@
 import React, { useState, useEffect, memo } from 'react';
 import { apiFetch } from '../utils/apiClient';
-import { formatDate } from '../utils/dateUtils';
+import { formatChatListTime } from '../utils/dateUtils';
 import { imageLoader } from '../utils/imageLoader';
+import { PinIcon, PaperclipIcon } from './Icons';
 import defaultAvatar from '../images/profile-default.png'
 
 
@@ -65,21 +66,26 @@ const ChatItem = memo(({ chat, isActive, onSelect, onContextMenu }) => {
                 <div className="chat-info-header">
                     <div className="chat-title">{chatTitle}</div>
                     <div className="message-time">
-                        {chat.lastMessage ? formatDate(chat.lastMessage.createdAt) : ''}
+                        {chat.lastMessage ? formatChatListTime(chat.lastMessage.createdAt) : ''}
                     </div>
                 </div>
 
                 <div className="chat-info-footer">
                     <div className="last-message">
-                        {chat.lastMessage ? (chat.lastMessage.content || 'Вложение') : 'Нет сообщений'}
+                        {chat.lastMessage
+                            ? (chat.lastMessage.content || (
+                                <>
+                                    <PaperclipIcon size={13} />
+                                    <span>Вложение</span>
+                                </>
+                            ))
+                            : 'Нет сообщений'}
                     </div>
 
                     <div className="chat-status-icons">
                         {chat.pinned && (
-                            <div className="pin-icon">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                    <path d="M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z" />
-                                </svg>
+                            <div className="pin-icon" title="Закреплён">
+                                <PinIcon size={14} />
                             </div>
                         )}
                         {chat.numberOfUnreadMessages > 0 && (

@@ -2,8 +2,27 @@ import React, { useState, useEffect, useRef, useCallback, useImperativeHandle, f
 import { apiFetch } from '../utils/apiClient';
 import Message from './Message';
 import { generateTempId, isDocumentType } from '../utils/messageUtils';
-import defaultProfileImage from '../images/profile-default.png'
+import { isSameDay, formatDateDivider } from '../utils/dateUtils';
+import defaultProfileImage from '../images/profile-default.png';
 import { imageLoader } from '../utils/imageLoader';
+import {
+    SearchIcon,
+    PlusIcon,
+    CloseIcon,
+    TrashIcon,
+    ForwardIcon,
+    ReplyIcon,
+    EditIcon,
+    UsersIcon,
+    FileTextIcon,
+    PaperclipIcon,
+    SendIcon,
+    SparklesIcon,
+    LockIcon,
+    MessageSquareIcon,
+    ChevronLeftIcon,
+    UploadCloudIcon,
+} from './Icons';
 
 const PAGE_SIZE = 50;
 
@@ -41,7 +60,9 @@ const ChatWindow = forwardRef(({
     clearSocketUpdates,
     isForbidden,
     setIsForbidden,
-    isMobile
+    isMobile,
+    onSearchUsersClick,
+    onCreateGroupClick
 }, ref) => {
     const [messages, setMessages] = useState([]);
     const [page, setPage] = useState(0);
@@ -66,6 +87,8 @@ const ChatWindow = forwardRef(({
     const [selectedMessages, setSelectedMessages] = useState([]);
 
     const [isBlockedByEither, setIsBlockedByEither] = useState(false);
+    const [isDragging, setIsDragging] = useState(false);
+    const dragCounterRef = useRef(0);
 
     const fetchMessages = useCallback(async (chatId, pageNum, signal) => {
         try {
@@ -227,7 +250,7 @@ const ChatWindow = forwardRef(({
                 console.error('Ошибка инициализации чата:', error);
                 setIsForbidden(true);
                 setChatDetails({ title: 'Ошибка', isGroup: false });
-                setInputText('Произошла ошибка при загрузке чата❗');
+                setInputText('Произошла ошибка при загрузке чата');
             } finally {
                 if (!signal.aborted) setIsLoading(false);
             }
@@ -432,8 +455,9 @@ const ChatWindow = forwardRef(({
 
     //Отправка сообщения ------------------------------------------------
     // --- Логика выбора файлов ---
-    const handleFileSelect = (e) => {
-        const files = Array.from(e.target.files);
+    const addFilesToPending = useCallback((fileList) => {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
         const newPending = files.map(file => ({
             file,
             tempId: generateTempId(),
@@ -441,7 +465,48 @@ const ChatWindow = forwardRef(({
             previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null
         }));
         setPendingFiles(prev => [...prev, ...newPending]);
-        e.target.value = ''; // сброс инпута
+    }, []);
+
+    const handleFileSelect = (e) => {
+        addFilesToPending(e.target.files);
+        e.target.value = '';
+    };
+
+    const handleDragEnter = (e) => {
+        if (isForbidden || isBlockedByEither) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dragCounterRef.current += 1;
+        if (e.dataTransfer?.items?.length > 0) {
+            setIsDragging(true);
+        }
+    };
+
+    const handleDragOver = (e) => {
+        if (isForbidden || isBlockedByEither) return;
+        e.preventDefault();
+        e.stopPropagation();
+    };
+
+    const handleDragLeave = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragCounterRef.current -= 1;
+        if (dragCounterRef.current <= 0) {
+            dragCounterRef.current = 0;
+            setIsDragging(false);
+        }
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragCounterRef.current = 0;
+        setIsDragging(false);
+        if (isForbidden || isBlockedByEither) return;
+        if (e.dataTransfer?.files?.length > 0) {
+            addFilesToPending(e.dataTransfer.files);
+        }
     };
 
 
@@ -736,94 +801,115 @@ const ChatWindow = forwardRef(({
         }
     }
 
-    if (!activeChat) return <section className="chat-window hidden" />;
+    if (!activeChat) {
+        return (
+            <section className="chat-window">
+                <div className="chat-empty-state">
+                    <div className="chat-empty-icon">
+                        <MessageSquareIcon size={36} />
+                    </div>
+                    <h3>Выберите чат</h3>
+                    <p>Выберите существующий диалог слева или начните новую переписку.</p>
+                    <div className="chat-empty-actions">
+                        {onSearchUsersClick && (
+                            <button type="button" className="chat-empty-btn primary" onClick={onSearchUsersClick}>
+                                <SearchIcon size={16} />
+                                <span>Найти собеседника</span>
+                            </button>
+                        )}
+                        {onCreateGroupClick && (
+                            <button type="button" className="chat-empty-btn" onClick={onCreateGroupClick}>
+                                <PlusIcon size={16} />
+                                <span>Создать группу</span>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </section>
+        );
+    }
 
     return (
-        <section id="chatWindow" className="chat-window">
+        <section
+            id="chatWindow"
+            className="chat-window"
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+        >
+            {isDragging && (
+                <div className="chat-drop-overlay">
+                    <UploadCloudIcon size={40} />
+                    <span>Отпустите файлы, чтобы прикрепить их</span>
+                </div>
+            )}
+
             <div className="chat-window__header">
                 {isSelectionMode ? (
                     <div className="selection-header-wrapper">
-                        <button className="header-icon-btn" onClick={() => {
-                            clearSelection()
-                        }} title="Отменить выделение">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                                strokeWidth="2">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
+                        <button className="header-icon-btn" onClick={clearSelection} title="Отменить выделение">
+                            <CloseIcon size={20} />
                         </button>
                         <span className="selection-count">Выбрано: {selectedMessages.length}</span>
                         <div className="selection-actions">
-                            <button className="header-icon-btn" onClick={() => deleteMessageGroup(selectedMessages)}
-                                title="Удалить">
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <polyline points="3 6 5 6 21 6"></polyline>
-                                    <path
-                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                    <line x1="10" y1="11" x2="10" y2="17"></line>
-                                    <line x1="14" y1="11" x2="14" y2="17"></line>
-                                </svg>
+                            <button className="header-icon-btn" onClick={() => deleteMessageGroup(selectedMessages)} title="Удалить">
+                                <TrashIcon size={19} />
                             </button>
                             <button className="header-icon-btn" onClick={handleForwardClick} title="Переслать">
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <polyline points="15 14 20 9 15 4"></polyline>
-                                    <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
-                                </svg>
+                                <ForwardIcon size={19} />
                             </button>
                         </div>
                     </div>
                 ) : (
                     <>
-                        <div className="chat-title-wrapper">
+                        <div className="chat-header-left">
+                            <button className="header-icon-btn mobile-back-btn" onClick={onBack} title="Назад к чатам">
+                                <ChevronLeftIcon size={22} />
+                            </button>
+
                             {!chatDetails.isGroup ? (
                                 <div className="header-user-item"
                                     onClick={() => onOpenProfile(recipientId, activeChat.chatId, chatDetails.title)}>
                                     <div className="avatar-container">
                                         <img className="header-user-avatar" src={avatar} alt="" />
                                         {user?.online && (
-                                            <span className="online-status-dot"></span>
+                                            <span className="online-status-dot" />
                                         )}
                                     </div>
                                     <div className="header-user-info">
-                                        <div className="header-user-header">
-                                            <span className="header-user-name">{user?.name} {user?.surname}</span>
-                                        </div>
-                                        <span className="header-user-username">@{user?.username}</span>
+                                        <span className="header-user-name">{user?.name} {user?.surname}</span>
+                                        <span className={`header-user-username ${user?.online ? 'header-user-status-online' : ''}`}>
+                                            {user?.online ? 'в сети' : (user?.username ? `@${user.username}` : '')}
+                                        </span>
                                     </div>
                                 </div>
-
                             ) : (
-                                <>
-                                    <h3>{chatDetails.title}</h3>
-                                    <button className="header-icon-btn" onClick={onOpenGroupProfile}>
-                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
-                                            stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-                                            strokeLinejoin="round">
-                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                            <circle cx="9" cy="7" r="4"></circle>
-                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                        </svg>
-                                    </button>
-                                </>
+                                <div className="header-user-item" onClick={onOpenGroupProfile}>
+                                    <div className="header-group-avatar">
+                                        <UsersIcon size={20} />
+                                    </div>
+                                    <div className="header-user-info">
+                                        <span className="header-user-name">{chatDetails.title}</span>
+                                        <span className="header-user-username">Информация о группе</span>
+                                    </div>
+                                </div>
                             )}
-                            <button className="header-icon-btn" onClick={onOpenSearch}>
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                                    strokeWidth="2">
-                                    <circle cx="11" cy="11" r="8"></circle>
-                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                                </svg>
+                        </div>
+
+                        <div className="chat-header-actions">
+                            <button className="header-icon-btn" onClick={onOpenSearch} title="Поиск в чате">
+                                <SearchIcon size={19} />
+                            </button>
+                            {chatDetails.isGroup && (
+                                <button className="header-icon-btn" onClick={onOpenGroupProfile} title="Участники и вложения">
+                                    <UsersIcon size={19} />
+                                </button>
+                            )}
+                            <button className="header-icon-btn desktop-close-btn" onClick={onBack} title="Закрыть чат">
+                                <CloseIcon size={20} />
                             </button>
                         </div>
-                        <button className="header-icon-btn" onClick={onBack} title="Закрыть чат">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                                strokeWidth="2">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                        </button>
                     </>
                 )}
             </div>
@@ -835,26 +921,37 @@ const ChatWindow = forwardRef(({
                 onScroll={handleScroll}
                 style={{ overflowAnchor: 'none' }}
             >
-                {messages.map((msg) => (
-                    <Message
-                        key={msg.id}
-                        msg={msg}
-                        isSentByMe={msg.senderId === currentUserId}
-                        participantCache={participantCache}
-                        messageReadObserver={messageReadObserver}
-                        imageObserver={imageObserver}
-                        onOpenProfile={onOpenProfile}
-                        photoViewer={photoViewer}
-                        onContextMenu={onMessageContextMenu}
-                        allMessages={messages}
-                        replyCache={replyCache}
+                {messages.map((msg, index) => {
+                    const prevMsg = index > 0 ? messages[index - 1] : null;
+                    const showDateDivider = msg.createdAt && (!prevMsg?.createdAt || !isSameDay(prevMsg.createdAt, msg.createdAt));
 
-                        isSelected={selectedMessages.some(m => m.id === msg.id)}
-                        selectionMode={isSelectionMode}
-                        onSelect={() => toggleMessageSelection(msg)}
-                        setReplyingTo={setReplyingTo}
-                    />
-                ))}
+                    return (
+                        <React.Fragment key={msg.id || msg.tempId || index}>
+                            {showDateDivider && (
+                                <div className="date-divider">
+                                    {formatDateDivider(msg.createdAt)}
+                                </div>
+                            )}
+                            <Message
+                                msg={msg}
+                                isSentByMe={msg.senderId === currentUserId}
+                                isGroup={chatDetails.isGroup}
+                                participantCache={participantCache}
+                                messageReadObserver={messageReadObserver}
+                                imageObserver={imageObserver}
+                                onOpenProfile={onOpenProfile}
+                                photoViewer={photoViewer}
+                                onContextMenu={onMessageContextMenu}
+                                allMessages={messages}
+                                replyCache={replyCache}
+                                isSelected={selectedMessages.some(m => m.id === msg.id)}
+                                selectionMode={isSelectionMode}
+                                onSelect={() => toggleMessageSelection(msg)}
+                                setReplyingTo={setReplyingTo}
+                            />
+                        </React.Fragment>
+                    );
+                })}
             </div>
 
             {/* ПРЕВЬЮ ВЛОЖЕНИЙ */}
@@ -867,23 +964,32 @@ const ChatWindow = forwardRef(({
                                 <img src={f.previewUrl} alt="" />
                             ) : (
                                 <div className="file-preview-info">
-                                    <span className="file-icon">📁</span>
-                                    <span>{f.file.name}</span>
+                                    <span className="file-icon">
+                                        <FileTextIcon size={18} />
+                                    </span>
+                                    <span className="file-preview-name" title={f.file.name}>{f.file.name}</span>
                                 </div>
                             )}
 
                             {isDocumentType(f.file.type) && (
-                                <label className="analyse-checkbox-wrapper">
-                                    <input
-                                        type="checkbox"
-                                        checked={f.isAnalysed}
-                                        onChange={() => toggleAnalyse(f.tempId)}
-                                    />
-                                    Анализ
-                                </label>
+                                <button
+                                    type="button"
+                                    className={`ai-toggle-pill ${f.isAnalysed ? 'active' : ''}`}
+                                    onClick={() => toggleAnalyse(f.tempId)}
+                                    title="Проанализировать содержимое документа с помощью ИИ"
+                                >
+                                    <SparklesIcon size={13} />
+                                    <span>{f.isAnalysed ? 'AI-анализ включён' : 'AI-анализ'}</span>
+                                </button>
                             )}
-                            <button className="remove-attachment-btn"
-                                onClick={() => removeFile(f.tempId)}>&times;</button>
+                            <button
+                                type="button"
+                                className="remove-attachment-btn"
+                                onClick={() => removeFile(f.tempId)}
+                                title="Удалить вложение"
+                            >
+                                <CloseIcon size={12} />
+                            </button>
                         </div>
                     ))}
                 </div>
@@ -891,34 +997,30 @@ const ChatWindow = forwardRef(({
 
             {editingMessage && (
                 <div className="edit-message-bar">
-                    <div className="edit-bar-icon">✎</div>
+                    <div className="edit-bar-icon">
+                        <EditIcon size={17} />
+                    </div>
                     <div className="edit-bar-content">
                         <div className="edit-bar-title">Редактирование сообщения</div>
                         <div className="edit-bar-text">{editingMessage.content}</div>
                     </div>
-                    <button className="header-icon-btn" onClick={cancelEdit}>
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                            strokeWidth="2">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
+                    <button className="header-icon-btn" onClick={cancelEdit} title="Отменить">
+                        <CloseIcon size={19} />
                     </button>
                 </div>
             )}
 
             {replyingTo && (
                 <div className="edit-message-bar reply-bar">
-                    <div className="edit-bar-icon">➦</div>
+                    <div className="edit-bar-icon">
+                        <ReplyIcon size={17} />
+                    </div>
                     <div className="edit-bar-content">
                         <div className="edit-bar-title">Ответ пользователю {participantCache[replyingTo.senderId]}</div>
-                        <div className="edit-bar-text">{replyingTo.content}</div>
+                        <div className="edit-bar-text">{replyingTo.content || 'Вложение'}</div>
                     </div>
-                    <button className="header-icon-btn" onClick={() => setReplyingTo(null)}>
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                            strokeWidth="2">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
+                    <button className="header-icon-btn" onClick={() => setReplyingTo(null)} title="Отменить">
+                        <CloseIcon size={19} />
                     </button>
                 </div>
             )}
@@ -926,11 +1028,7 @@ const ChatWindow = forwardRef(({
             {forwardingMessages && forwardingMessages.length > 0 && (
                 <div className="edit-message-bar forward-bar">
                     <div className="edit-bar-icon">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="15 14 20 9 15 4"></polyline>
-                            <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
-                        </svg>
+                        <ForwardIcon size={17} />
                     </div>
                     <div className="edit-bar-content">
                         <div className="edit-bar-title">Пересылка сообщений</div>
@@ -938,33 +1036,27 @@ const ChatWindow = forwardRef(({
                             Выбрано сообщений: {forwardingMessages.length}
                         </div>
                     </div>
-                    <button className="header-icon-btn" onClick={() => setForwardingMessages([])}>
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-                            strokeWidth="2">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
+                    <button className="header-icon-btn" onClick={() => setForwardingMessages([])} title="Отменить">
+                        <CloseIcon size={19} />
                     </button>
                 </div>
             )}
 
             <form className="message-form" onSubmit={handleFormSubmit}>
-                {/* 1. Кнопка прикрепления файла */}
                 {!isForbidden && !isBlockedByEither && (
                     <>
                         <input type="file" ref={fileInputRef} onChange={handleFileSelect} hidden multiple />
                         <button type="button" className="attach-btn" onClick={() => fileInputRef.current.click()} disabled={isForbidden || isBlockedByEither} title="Прикрепить файл">
-                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-                            </svg>
+                            <PaperclipIcon size={21} />
                         </button>
                     </>
                 )}
 
-                {/* 2. Текстовое поле или соответствующая заглушка */}
                 {!isForbidden && !isBlockedByEither ? (
-                    <textarea ref={inputTextRef}
+                    <textarea
+                        ref={inputTextRef}
                         className="message-input"
+                        rows={1}
                         value={inputText}
                         onChange={(e) => setInputText(e.target.value)}
                         onKeyDown={handleOnButtonClickEvent}
@@ -972,24 +1064,16 @@ const ChatWindow = forwardRef(({
                     />
                 ) : isForbidden ? (
                     <div className="forbidden-plaque">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
+                        <LockIcon size={17} />
                         <span>У вас нет доступа к этому чату</span>
                     </div>
                 ) : (
-                    // Новая плашка ЧС
                     <div className="forbidden-plaque">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
+                        <LockIcon size={17} />
                         <span>У вас нет доступа к данному чату, пользователь добавил вас в черный список</span>
                     </div>
                 )}
 
-                {/* 3. Кнопка отправки */}
                 {!isForbidden && !isBlockedByEither && (
                     <button
                         type="submit"
@@ -997,16 +1081,11 @@ const ChatWindow = forwardRef(({
                         disabled={isForbidden || isBlockedByEither || (!inputText.trim() && pendingFiles.length === 0 && forwardingMessages.length === 0)}
                         title="Отправить"
                     >
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                        </svg>
+                        <SendIcon size={19} />
                     </button>
                 )}
             </form>
         </section>
-
-
     );
 });
 

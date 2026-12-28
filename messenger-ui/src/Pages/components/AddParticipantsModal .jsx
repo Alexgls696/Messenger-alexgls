@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../utils/apiClient';
 import { imageLoader } from '../utils/imageLoader';
-import profileDefaultImage from '../images/profile-default.png'
+import profileDefaultImage from '../images/profile-default.png';
+import { CloseIcon } from './Icons';
 
 
 const AddParticipantsModal = ({ isOpen, onClose, chatId, onParticipantsAdded, participants }) => {
@@ -119,7 +120,9 @@ const AddParticipantsModal = ({ isOpen, onClose, chatId, onParticipantsAdded, pa
                                 Array.from(selectedUsers.values()).map(user => (
                                     <div key={user.id} className="selected-member-chip">
                                         <span>{user.name}</span>
-                                        <button className="remove-member-btn" onClick={() => toggleUser(user)}>&times;</button>
+                                        <button type="button" className="remove-member-btn" onClick={() => toggleUser(user)} title="Убрать">
+                                            <CloseIcon size={13} />
+                                        </button>
                                     </div>
                                 ))
                             )}

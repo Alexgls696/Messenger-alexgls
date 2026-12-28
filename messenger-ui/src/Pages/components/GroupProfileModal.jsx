@@ -3,6 +3,7 @@ import { apiFetch } from '../utils/apiClient';
 import { imageLoader } from '../utils/imageLoader';
 import AttachmentItem from './AttachmentItem';
 import AddParticipantsModal from './AddParticipantsModal ';
+import { CloseIcon, UsersIcon, PlusIcon, EditIcon, LogOutIcon, LogInIcon } from './Icons';
 
 import defaultProfileImage from '../images/profile-default.png'
 
@@ -207,10 +208,8 @@ const GroupProfileModal = ({ isOpen, onClose, onCloseChat, chatId, chatName, cur
                 <div className="modal-content my-profile-modal-content">
                     <div className="modal-header">
                         <h2>Группа: {groupDetails?.name || chatName}</h2>
-                        <button className="header-icon-btn" onClick={onClose}>
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
-                                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                            </svg>
+                        <button className="header-icon-btn" onClick={onClose} title="Закрыть">
+                            <CloseIcon size={20} />
                         </button>
                     </div>
 
@@ -220,14 +219,14 @@ const GroupProfileModal = ({ isOpen, onClose, onCloseChat, chatId, chatName, cur
                         ) : (
                             <>
                                 <div className="profile-header">
-
-                                    <svg className="profile-avatar" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.5 9A3.5 3.5 0 1 0 4 5.5 3.504 3.504 0 0 0 7.5 9zm0-6A2.5 2.5 0 1 1 5 5.5 2.503 2.503 0 0 1 7.5 3zm2.713 14a5.456 5.456 0 0 0-.188 1H2v-3.5A4.505 4.505 0 0 1 6.5 10h2a4.503 4.503 0 0 1 4.414 3.649 5.518 5.518 0 0 0-.936.632A3.495 3.495 0 0 0 8.5 11h-2A3.504 3.504 0 0 0 3 14.5V17zm6.287-4A3.5 3.5 0 1 0 13 9.5a3.504 3.504 0 0 0 3.5 3.5zm0-6A2.5 2.5 0 1 1 14 9.5 2.503 2.503 0 0 1 16.5 7zM22 18.5a4.505 4.505 0 0 0-4.5-4.5h-2a4.505 4.505 0 0 0-4.5 4.5V22h11zM21 21h-9v-2.5a3.504 3.504 0 0 1 3.5-3.5h2a3.504 3.504 0 0 1 3.5 3.5z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
+                                    <div className="profile-group-avatar-badge">
+                                        <UsersIcon size={34} />
+                                    </div>
                                     <div className="profile-details" style={{ flexGrow: 1 }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <div className="profile-section-title" style={{ margin: 0, border: 'none' }}>
                                                 {groupDetails?.name}
                                             </div>
-                                            {/* КНОПКА РЕДАКТИРОВАНИЯ */}
                                             <div className="group-actions">
                                                 {!isLeave ? <>
                                                     {canRemove && (
@@ -236,37 +235,22 @@ const GroupProfileModal = ({ isOpen, onClose, onCloseChat, chatId, chatName, cur
                                                             onClick={() => setIsAddModalOpen(true)}
                                                             title="Добавить участников"
                                                         >
-                                                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                            </svg>
+                                                            <PlusIcon size={19} />
                                                         </button>
                                                     )}
                                                     {canEdit && (
                                                         <button className="header-icon-btn" onClick={handleOpenEditModal} title="Редактировать">
-                                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-                                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                                            </svg>
+                                                            <EditIcon size={18} />
                                                         </button>
                                                     )}
                                                     {
                                                         !isRemoved && <button className="header-icon-btn" onClick={handleLeaveGroup} title="Выйти из группы">
-                                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                                                <polyline points="16 17 21 12 16 7"></polyline>
-                                                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                                                            </svg>
+                                                            <LogOutIcon size={18} />
                                                         </button>
                                                     }
                                                 </> : (
                                                     <button className="header-icon-btn" onClick={handleEnterGroup} title="Вернуться в группу">
-                                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                                            {/* Иконка входа (стрелка направлена внутрь проема) */}
-                                                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                                                            <polyline points="10 17 5 12 10 7"></polyline>
-                                                            <line x1="15" y1="12" x2="5" y2="12"></line>
-                                                        </svg>
+                                                        <LogInIcon size={18} />
                                                     </button>
                                                 )}
 
@@ -428,7 +412,9 @@ const ParticipantItem = ({ user, isMe, canRemove, onRemove, onOpenProfile }) => 
                 <span className="participant-username">@{user.username}</span>
             </div>
             {canRemove && !isMe && (
-                <button className="remove-participant-btn" onClick={(e) => { e.stopPropagation(); onRemove(); }}>&times;</button>
+                <button className="remove-participant-btn" onClick={(e) => { e.stopPropagation(); onRemove(); }} title="Удалить из группы">
+                    <CloseIcon size={16} />
+                </button>
             )}
         </div>
     );

@@ -36,19 +36,31 @@
 ``AES_KEY=ключ_шифрования``\
 ``HMAC_KEY=ключ для_хеширования_паролей``\
 ``CONNECTIONS_REDIS_PASSWORD=пароль_redis``\
-``AWS_BUCKET_NAME=s3_bucket_name``\
-``AWS_ACCESS_KEY=s3_bicket_key``\
-``AWS_SECRET_ACCESS_KEY=secret_key``\
+``S3_BUCKET_NAME=alexgls-messenger-media``\
+``S3_ACCESS_KEY=minioadmin``\
+``S3_SECRET_KEY=minioadmin123``\
+``S3_REGION=us-east-1``\
+``S3_PUBLIC_ENDPOINT=http://localhost:9000``\
 ``CORS_ALLOWED_ORIGINS=Разрешенные_адреса ``
-### 2. Backend & Инфраструктура
-  Соберите исполняемые файлы и запустите контейнеры:
+### 2. Запуск всех сервисов в контейнерах (Docker Compose)
+Соберите и запустите всю инфраструктуру, микросервисы и фронтенд одной командой:
 
-``## Запуск инфраструктуры (БД, Kafka, Elastic) и сервисов``
-``docker compose -f docker-compose.prod.yaml up -d ``
+```bash
+docker compose -f docker-compose.prod.yaml up -d --build
+```
 
-### 3. Frontend
-Фронтенд поднимается вместе с другими сервисами.
-Приложение будет доступно по адресу: http://localhost:3000
+Для локальной разработки (только БД, Kafka, Redis, Elasticsearch и MinIO в Docker, а микросервисы из IDE):
+
+```bash
+docker compose up -d
+```
+
+### 3. Доступные адреса
+* **Мессенджер (Frontend):** http://localhost (порт настраивается через `FRONTEND_PORT`)
+* **API Gateway:** http://localhost:8080
+* **MinIO Console (S3):** http://localhost:9001
+* **Grafana:** http://localhost:3000
+* **Prometheus:** http://localhost:9090
 ## Архитектура системы
 ![Архитектурная схема](https://github.com/Alexgls696/Messenger-alexgls/blob/master/images/Architecture.png)
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../utils/apiClient';
 import { UserAvatar } from './UserAvatar';
+import { CloseIcon } from './Icons';
 
 const CreateGroupModal = ({ isOpen, onClose, onGroupCreated }) => {
     const [groupName, setGroupName] = useState('');
@@ -146,7 +147,9 @@ const CreateGroupModal = ({ isOpen, onClose, onGroupCreated }) => {
                                 Array.from(selectedUsers.values()).map(user => (
                                     <div key={user.id} className="selected-member-chip">
                                         <span>{user.name}</span>
-                                        <button className="remove-member-btn" onClick={() => toggleUser(user)}>&times;</button>
+                                        <button type="button" className="remove-member-btn" onClick={() => toggleUser(user)} title="Убрать">
+                                            <CloseIcon size={13} />
+                                        </button>
                                     </div>
                                 ))
                             )}

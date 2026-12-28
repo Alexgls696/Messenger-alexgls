@@ -25,8 +25,8 @@ public class RestClientsConfig {
                 .baseUrl(AIUrl)
                 .requestInterceptor(authInterceptor)
                 .requestFactory(new HttpComponentsClientHttpRequestFactory() {{
-                    setConnectTimeout(5000);
-                    setReadTimeout(30000);
+                    setConnectTimeout(15000);
+                    setReadTimeout(60000);
                 }})
                 .build());
     }

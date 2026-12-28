@@ -1,72 +1,33 @@
-/* 
+/*
  * ===================================================================
- *  ПЕРЕМЕННЫЕ И ТЕМЫ
+ *  СТИЛИ СООБЩЕНИЙ И ФОРМЫ ОТПРАВКИ
+ *  (Токены тем наследуются из Global.css)
  * ===================================================================
  */
-:root,
-body[data-theme="light"] {
-    --bg-primary: #f5f7fa;
-    --bg-secondary: #f9f9f9;
-    --surface-primary: #ffffff;
-    --surface-secondary: #f0f4f8;
-    --surface-accent: #e1f0ff;
-    --text-primary: #2c3e50;
-    --text-secondary: #555555;
-    --text-placeholder: #888888;
-    --text-on-accent: #ffffff;
-    --border-primary: #dddddd;
-    --border-secondary: #eeeeee;
-    --accent-primary: #3498db;
-    --accent-primary-hover: #2980b9;
-    --accent-positive: #10b981;
-    --accent-positive-hover: #059669;
-    --accent-negative: #f43f5e;
-    --accent-negative-hover: #e11d48;
-    --shadow-primary: rgba(0, 0, 0, 0.1);
-    --message-sent-bg: var(--accent-primary);
-    --message-sent-text: var(--text-on-accent);
-    --message-received-bg: #ecf0f1;
-    --message-received-text: #333;
-    --context-menu-danger-hover: #fcebeb;
-    --skeleton-base: #e0e0e0;
-    --skeleton-shine: #f0f0f0;
-}
-
-body[data-theme="dark"] {
-    --bg-primary: #121212;
-    --bg-secondary: #1e1e1e;
-    --surface-primary: #2c2c2c;
-    --surface-secondary: #3a3a3a;
-    --surface-accent: #003c75;
-    --text-primary: #e0e0e0;
-    --text-secondary: #a0a0a0;
-    --border-primary: #444444;
-    --border-secondary: #333333;
-    --accent-primary: #008cff;
-    --accent-primary-hover: #3aa6ff;
-    --accent-positive: #10b981;
-    --accent-positive-hover: #34d399;
-    --accent-negative: #fb7185;
-    --accent-negative-hover: #f43f5e;
-    --shadow-primary: rgba(0, 0, 0, 0.4);
-    --message-sent-bg: var(--accent-primary);
-    --message-sent-text: var(--text-on-accent);
-    --message-received-bg: #3a3a3a;
-    --message-received-text: var(--text-primary);
-    --context-menu-danger-hover: #5e2a2a;
-    --skeleton-base: #3a3a3a;
-    --skeleton-shine: #4a4a4a;
-}
 
 .messages {
-    padding: 15px;
+    padding: 16px 20px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 6px;
     flex: 1;
     overflow-y: auto;
     overflow-anchor: none;
     transition: padding-left 0.2s ease;
+}
+
+/* Разделитель дат между днями */
+.date-divider {
+    align-self: center;
+    margin: 12px 0 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--surface-secondary);
+    border: 1px solid var(--border-secondary);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    user-select: none;
 }
 
 .message-wrapper {
@@ -75,38 +36,22 @@ body[data-theme="dark"] {
     align-items: center;
     width: 100%;
     overflow: visible;
-    /* Разрешаем вылет иконки */
-    margin: 4px 0;
+    margin: 2px 0;
     touch-action: pan-y;
-    /* Важно: разрешаем вертикальный скролл чата, но перехватываем горизонтальный */
-}
-
-.swipe-reply-icon {
-    position: absolute;
-    right: -50px;
-    /* Спрятана справа */
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface-secondary);
-    border-radius: 50%;
-    color: var(--accent-primary);
-    pointer-events: none;
-    z-index: 1;
 }
 
 .message {
     position: relative;
-    padding: 8px 12px;
-    border-radius: 18px;
-    max-width: 80%;
+    padding: 8px 12px 7px;
+    border-radius: 16px;
+    max-width: min(76%, 560px);
+    min-width: 72px;
     display: flex;
     flex-direction: column;
     transition: transform 0.2s ease, margin-left 0.2s ease;
     will-change: transform;
     flex-shrink: 0;
+    box-shadow: 0 1px 2px var(--shadow-primary);
 }
 
 .message.sent {
@@ -125,14 +70,15 @@ body[data-theme="dark"] {
 
 .message.received .message-sender {
     color: var(--accent-primary);
-    font-size: 0.85em;
-    margin-bottom: 4px;
+    font-size: 0.8rem;
+    margin-bottom: 3px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .message-content {
-    font-size: 1em;
+    font-size: 0.95rem;
+    line-height: 1.45;
     word-wrap: break-word;
     white-space: pre-wrap;
     word-break: break-word;
@@ -140,11 +86,12 @@ body[data-theme="dark"] {
 }
 
 .message-link {
-    color: #008cff;
+    color: var(--accent-primary);
     text-decoration: underline;
+    text-underline-offset: 2px;
     cursor: pointer;
     word-break: break-all;
-    transition: opacity 0.2s;
+    transition: opacity 0.18s ease;
 }
 
 .message-link:hover {
@@ -153,36 +100,67 @@ body[data-theme="dark"] {
 
 .message.sent .message-link {
     color: #ffffff;
-    text-decoration-color: rgba(255, 255, 255, 0.5);
+    text-decoration-color: rgba(255, 255, 255, 0.65);
 }
 
 .message.service {
     align-self: center;
-    background-color: rgba(29, 10, 10, 0.466);
-    color: #fff;
-    border-radius: 15px;
-    padding: 5px 12px;
+    background-color: var(--surface-secondary);
+    border: 1px solid var(--border-secondary);
+    color: var(--text-secondary);
+    border-radius: 999px;
+    padding: 5px 14px;
     margin: 8px 0;
-    font-size: 0.85em;
+    font-size: 0.8rem;
     text-align: center;
+    box-shadow: none;
 }
 
 .message-meta {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 8px;
-    font-size: 0.75em;
-    margin-top: 5px;
-    opacity: 0.8;
+    gap: 5px;
+    font-size: 0.71rem;
+    margin-top: 4px;
+    opacity: 0.78;
+    line-height: 1;
 }
+
+.message-edited-label {
+    font-style: italic;
+}
+
+.message-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.message-status-icon.read {
+    color: #93c5fd;
+}
+
+.message-error-indicator {
+    display: inline-flex;
+    align-items: center;
+    color: #fecaca;
+    cursor: help;
+    margin-left: 2px;
+}
+
+.message.received .message-error-indicator {
+    color: var(--accent-negative);
+}
+
+/* --- ВЛОЖЕНИЯ В СООБЩЕНИЯХ --- */
 
 .attachments-container {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-bottom: 4px;
-    max-width: 240px;
+    gap: 6px;
+    margin-bottom: 5px;
+    max-width: 280px;
     width: 100%;
 }
 
@@ -197,18 +175,19 @@ body[data-theme="dark"] {
 }
 
 .attachment-image {
+    position: relative;
+    z-index: 2;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    opacity: 0;
     transition: opacity 0.3s ease;
 }
 
-/* 3. СТИЛИ ДЛЯ СЕТКИ (2 и более фото) - Компактная версия */
 .image-gallery-grid {
     display: grid;
-    /* Уменьшили плитки: теперь они по 80-100px */
-    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
     gap: 4px;
     width: 100%;
 }
@@ -217,180 +196,219 @@ body[data-theme="dark"] {
     aspect-ratio: 1 / 1;
 }
 
-.attachments-container>.image-attachment:first-child:last-child {
-    width: 160px;
-    height: 180px;
-    max-width: 160px;
-    max-height: 200px;
+.attachments-container > .image-attachment:first-child:last-child {
+    width: 220px;
+    max-width: 100%;
+    max-height: 240px;
 }
 
-
-.attachments-container>.image-attachment:first-child:last-child .attachment-image {
-    width: auto;
+.attachments-container > .image-attachment:first-child:last-child .attachment-image {
+    width: 100%;
     height: auto;
-    max-width: 100%;
-    max-height: 200px;
+    max-height: 240px;
     object-fit: contain;
-    background-color: rgba(0, 0, 0, 0.02);
 }
 
 .file-attachments-grid {
     display: flex;
     flex-direction: column;
-    /* Файлы теперь идут друг под другом узкими полосками */
     gap: 6px;
     width: 100%;
 }
 
+.message-file-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
 
 .attachment-item.file-attachment {
     display: flex;
     flex-direction: row;
-    /* Иконка и текст в одну линию */
     align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
+    gap: 10px;
+    padding: 8px 11px;
     border-radius: 10px;
-
-    /* Делаем плитку широкой и узкой */
     width: 100%;
-    /* Занимает всю ширину контейнера вложений */
     max-width: 280px;
-    /* Ограничиваем общую ширину полоски */
-    height: 48px;
-    /* Фиксированная небольшая высота */
-
+    min-height: 48px;
+    aspect-ratio: auto;
     box-sizing: border-box;
     overflow: hidden;
-    background-color: var(--surface-secondary);
+    background-color: var(--surface-primary);
     border: 1px solid var(--border-secondary);
 }
 
-/* Настройки иконки файла */
 .file-attachment .file-icon {
-    font-size: 1.3em;
     color: var(--accent-primary);
     flex-shrink: 0;
     display: flex;
     align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--surface-accent);
 }
 
-/* Контейнер с текстом */
 .file-attachment .file-info {
     display: flex;
     flex-direction: column;
     justify-content: center;
     overflow: hidden;
-    gap: 2px;
+    gap: 3px;
+    flex: 1;
+    min-width: 0;
 }
 
-/* Имя файла (в одну строку) */
 .file-attachment .file-name {
     font-weight: 500;
-    font-size: 0.85em;
-    line-height: 1.2;
+    font-size: 0.85rem;
+    line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     color: var(--text-primary);
 }
 
+.file-attachment-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
 
-.file-attachment .file-download-link,
-.download-link-btn {
-    font-size: 0.75em;
-    font-weight: 700;
+.file-attachment .download-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    font-weight: 600;
     color: var(--accent-primary);
     text-decoration: none;
     background: none;
     border: none;
     padding: 0;
     cursor: pointer;
-    text-align: left;
     width: fit-content;
 }
 
-.download-link-btn:hover {
+.file-attachment .download-link-btn:hover {
     text-decoration: underline;
 }
 
-.remove-attachment-btn {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    width: 22px;
-    height: 22px;
-    background-color: var(--text-secondary);
-    color: var(--surface-primary);
+.message-file-ai-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
     border: none;
-    border-radius: 50%;
+    background: var(--accent-ai-bg);
+    color: var(--accent-ai);
+    font-size: 0.7rem;
+    font-weight: 700;
     cursor: pointer;
-    z-index: 10;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.message-file-ai-btn:hover {
+    opacity: 0.88;
+}
+
+.message-file-ai-summary {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    animation: fadeHeaderIn 0.16s ease;
+}
+
+.message-file-ai-summary-header {
     display: flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent-ai);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
-.remove-attachment-btn:hover {
-    background-color: var(--accent-negative);
-}
-
-/* Стили для ОТПРАВЛЕННЫХ файлов */
+/* Вложения внутри отправленного сообщения */
 .message.sent .attachment-item.file-attachment {
-    background-color: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.16);
 }
 
 .message.sent .file-attachment .file-icon {
-    color: #fff;
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.18);
 }
 
 .message.sent .file-name,
 .message.sent .download-link-btn {
-    color: #fff;
+    color: #ffffff;
 }
 
+.message.sent .message-file-ai-btn {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.message.sent .message-file-ai-summary {
+    background-color: rgba(15, 23, 42, 0.25);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+}
+
+.message.sent .message-file-ai-summary-header {
+    color: #e0e7ff;
+}
+
+/* --- ВЫДЕЛЕНИЕ СООБЩЕНИЙ --- */
+
 .message--selection-mode {
-    margin-left: 45px !important;
+    margin-left: 42px !important;
     cursor: pointer;
     touch-action: auto;
 }
 
 .message--selection-mode:hover {
-    filter: brightness(0.95);
+    filter: brightness(0.96);
 }
 
 .message--selected {
-    box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 5px var(--accent-primary);
-    transform: scale(0.98);
+    box-shadow: 0 0 0 2px var(--surface-primary), 0 0 0 4px var(--accent-primary);
+    transform: scale(0.985);
 }
 
 .message-checkbox {
     position: absolute;
-    left: -35px;
+    left: -34px;
     top: 50%;
     transform: translateY(-50%);
     width: 22px;
     height: 22px;
     z-index: 5;
     flex-shrink: 0;
-    /* Убедимся, что клик по контейнеру не мешает */
     pointer-events: none;
 }
 
 .message-checkbox input[type="checkbox"] {
     appearance: none;
     -webkit-appearance: none;
-
     width: 22px;
     height: 22px;
     border: 2px solid var(--accent-primary);
     border-radius: 50%;
     background-color: var(--surface-primary);
-
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
     display: block;
     position: relative;
     margin: 0;
@@ -399,7 +417,6 @@ body[data-theme="dark"] {
     pointer-events: auto;
 }
 
-
 .message-checkbox input[type="checkbox"]:checked {
     background-color: var(--accent-primary);
 }
@@ -407,15 +424,13 @@ body[data-theme="dark"] {
 .message-checkbox input[type="checkbox"]::after {
     content: '';
     position: absolute;
-    left: 7px;
-    top: 3px;
+    left: 6px;
+    top: 2px;
     width: 5px;
     height: 10px;
-
     border: solid white;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
-
     opacity: 0;
     transition: opacity 0.1s ease;
 }
@@ -424,37 +439,44 @@ body[data-theme="dark"] {
     opacity: 1;
 }
 
-body[data-theme="dark"] .message-checkbox input[type="checkbox"] {
-    background-color: var(--bg-primary);
-}
-
-body[data-theme="dark"] .message-checkbox input[type="checkbox"]:checked {
-    background-color: var(--accent-primary);
-}
+/* --- ФОРМА ВВОДА СООБЩЕНИЯ --- */
 
 .message-form {
     display: flex;
     align-items: center;
-    padding: 10px;
+    gap: 8px;
+    padding: 10px 14px;
     border-top: 1px solid var(--border-secondary);
     background: var(--bg-secondary);
     flex-shrink: 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 
 .message-input {
     flex: 1;
-    min-height: 44px;
-    max-height: 40vh;
+    min-height: 42px;
+    max-height: 160px;
     padding: 10px 15px;
-    margin-bottom: 10px;
+    margin: 0;
     border: 1px solid var(--border-primary);
-    border-radius: 20px;
+    border-radius: 21px;
     background-color: var(--surface-primary);
     color: var(--text-primary);
-    font-size: 1.1em;
+    font-family: inherit;
+    font-size: 0.95rem;
     line-height: 1.4;
     resize: none;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.message-input::placeholder {
+    color: var(--text-placeholder);
+}
+
+.message-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .message-inner {
@@ -468,15 +490,23 @@ body[data-theme="dark"] .message-checkbox input[type="checkbox"]:checked {
     justify-content: space-between;
     width: 100%;
     background-color: var(--surface-accent);
-    padding: 6px 12px;
-    border-radius: 12px;
-    animation: fadeHeaderIn 0.2s ease-in-out;
+    padding: 4px 10px;
+    border-radius: var(--radius-md);
+    animation: fadeHeaderIn 0.18s ease-in-out;
 }
 
+.selection-count {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
 
 .message-forwarded {
-    font-size: 0.82em;
-    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    margin-bottom: 5px;
     opacity: 0.9;
     cursor: pointer;
 }
@@ -490,20 +520,40 @@ body[data-theme="dark"] .message-checkbox input[type="checkbox"]:checked {
 }
 
 .message.sent .message-forwarded .forward-name {
-    color: #fff;
+    color: #ffffff;
     text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .message-reply-preview {
-    background: rgba(0, 0, 0, 0.08);
+    background: rgba(0, 0, 0, 0.1);
     border-left: 3px solid var(--accent-primary);
-    padding: 4px 8px;
-    border-radius: 4px;
+    padding: 5px 9px;
+    border-radius: 6px;
     margin-bottom: 6px;
-    font-size: 0.9em;
+    font-size: 0.84rem;
+    cursor: pointer;
 }
 
+.message.sent .message-reply-preview {
+    background: rgba(255, 255, 255, 0.16);
+    border-left-color: rgba(255, 255, 255, 0.85);
+}
 
+.message-reply-preview .reply-sender {
+    font-weight: 600;
+    font-size: 0.8rem;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.message-reply-preview .reply-content {
+    margin: 0;
+    opacity: 0.88;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 .send-btn {
     background: var(--accent-primary);
@@ -512,59 +562,48 @@ body[data-theme="dark"] .message-checkbox input[type="checkbox"]:checked {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
     flex-shrink: 0;
-    margin-left: 8px;
     outline: none;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
 }
 
-/* Эффект при наведении */
 .send-btn:hover:not(:disabled) {
     background-color: var(--accent-primary-hover);
-    transform: translateY(-1px) scale(1.05);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.36);
 }
 
-/* Эффект при нажатии */
 .send-btn:active:not(:disabled) {
-    transform: scale(0.95);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    transform: scale(0.94);
 }
 
-/* Стили иконки внутри */
 .send-btn svg {
     transform: translate(-1px, 1px);
 }
 
-/* Состояние Disabled (когда поле пустое) */
 .send-btn:disabled {
     background-color: var(--surface-secondary);
     color: var(--text-placeholder);
     cursor: not-allowed;
     box-shadow: none;
-    opacity: 0.6;
-}
-
-/* Анимация появления кнопки (если нужно) */
-.send-btn:not(:disabled) {
-    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    opacity: 0.7;
 }
 
 .delete-forall-label {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 20px;
+    margin-top: 16px;
     cursor: pointer;
     user-select: none;
-    font-size: 0.95em;
+    font-size: 0.92rem;
     color: var(--text-primary);
-    padding: 8px 0;
+    padding: 6px 0;
 }
 
 .delete-forall-label input[type="checkbox"] {
@@ -577,7 +616,7 @@ body[data-theme="dark"] .message-checkbox input[type="checkbox"]:checked {
     background-color: transparent;
     cursor: pointer;
     position: relative;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
     flex-shrink: 0;
 }
 
@@ -597,65 +636,37 @@ body[data-theme="dark"] .message-checkbox input[type="checkbox"]:checked {
     transform: rotate(45deg);
 }
 
-.delete-forall-label:hover input[type="checkbox"] {
-    box-shadow: 0 0 5px var(--accent-negative);
-}
-
 .forbidden-plaque {
     flex-grow: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     background-color: var(--surface-secondary);
-    color: var(--text-placeholder);
+    color: var(--text-secondary);
     border: 1px solid var(--border-primary);
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 0.95rem;
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font-size: 0.9rem;
     font-weight: 500;
     user-select: none;
-    min-height: 50px;
+    min-height: 44px;
 }
 
 .forbidden-plaque svg {
-    opacity: 0.6;
     color: var(--accent-negative);
-}
-
-@keyframes popIn {
-    0% {
-        transform: scale(0.5);
-        opacity: 0;
-    }
-
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
+    flex-shrink: 0;
 }
 
 @keyframes fadeHeaderIn {
     from {
         opacity: 0;
-        transform: translateY(-5px);
+        transform: translateY(-4px);
     }
 
     to {
         opacity: 1;
         transform: translateY(0);
-    }
-}
-
-@keyframes slideUp {
-    from {
-        transform: translateY(100%);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateY(0);
-        opacity: 1;
     }
 }
 
@@ -674,74 +685,58 @@ body[data-theme="dark"] .message-checkbox input[type="checkbox"]:checked {
     z-index: 1;
 }
 
+.skeleton-row {
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg,
+            var(--skeleton-base) 25%,
+            var(--skeleton-shine) 50%,
+            var(--skeleton-base) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite linear;
+    margin-bottom: 10px;
+}
+
 @keyframes skeleton-shimmer {
-    0% {
-        background-position: 200% 0;
-    }
-
-    100% {
-        background-position: -200% 0;
-    }
-}
-
-.attachment-image {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-
-.attachments-container>.image-attachment:first-child:last-child .attachment-image {
-    object-fit: contain;
-}
-
-.attachment-preview-item {
-    position: relative;
-    overflow: visible !important;
-}
-
-.attachment-preview-item.is-image img {
-    border-radius: 10px;
-    display: block;
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
 }
 
 .remove-attachment-btn {
     position: absolute;
-    top: -8px;
-    right: -8px;
-    width: 24px;
-    height: 24px;
-    background-color: #555;
-    color: white;
-    border: 2px solid var(--surface-primary);
+    top: -7px;
+    right: -7px;
+    width: 22px;
+    height: 22px;
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
     border-radius: 50%;
     cursor: pointer;
     z-index: 100;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 6px var(--shadow-primary);
     padding: 0;
-    line-height: 1;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-
 
 .remove-attachment-btn:hover {
     background-color: var(--accent-negative);
+    border-color: var(--accent-negative);
+    color: #ffffff;
 }
 
 @media (max-width: 768px) {
+    .messages {
+        padding: 12px 12px;
+    }
+
     .message {
+        max-width: 85%;
         -webkit-touch-callout: none;
-        /* iOS Safari */
         -webkit-user-select: none;
-        /* Safari */
         user-select: none;
-        /* Стандарт */
     }
 }

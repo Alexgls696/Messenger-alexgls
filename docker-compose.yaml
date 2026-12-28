@@ -5,6 +5,7 @@ volumes:
   user-details-data:
   notifications-data:
   redis-data:
+  minio_data:
   es_data:
     driver: local
 
@@ -131,3 +132,23 @@ services:
     command: [ "redis-server", "--requirepass", "AS04SERa1", "--notify-keyspace-events", "Ex" ]
     volumes:
       - redis-data:/data
+
+  minio:
+    image: pgsty/minio:latest
+    container_name: minio_dev
+    restart: always
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin123}
+      MINIO_API_CORS_ALLOW_ORIGIN: "*"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

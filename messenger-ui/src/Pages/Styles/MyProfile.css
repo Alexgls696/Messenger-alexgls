@@ -1,114 +1,71 @@
-
-/* --- Общие стили для кнопок в шапке --- */
-.user-info-header {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.my-profile-btn {
-    background: var(--surface-secondary);
-    border: 1px solid var(--border-primary);
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
-
-.my-profile-btn:hover {
-    background: var(--surface-accent);
-    transform: scale(1.1);
-}
-
-#headerAvatarImg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-    transition: transform 0.2s ease;
-}
-
-.my-profile-btn:hover #headerAvatarImg {
-    transform: scale(1.1);
-}
-
-
-/* --- СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА ПРОФИЛЯ --- */
+/* --- СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА МОЕГО ПРОФИЛЯ --- */
 
 .my-profile-modal-content {
-    max-width: 750px;
+    max-width: 640px;
 }
-
-#myProfileContent {
-    padding: 25px;
-    max-height: 75vh;
-    overflow-y: auto;
-}
-
-#myProfileContent::-webkit-scrollbar { width: 6px; }
-#myProfileContent::-webkit-scrollbar-thumb { background-color: var(--border-primary); border-radius: 3px; }
-#myProfileContent::-webkit-scrollbar-track { background-color: var(--bg-secondary); }
 
 .profile-form-container {
     display: flex;
     flex-direction: column;
-    gap: 25px;
+    gap: 20px;
 }
 
 .profile-form-header {
     display: flex;
     align-items: center;
-    gap: 20px;
-    font-size: 1.2em;
-    font-weight: bold;
+    gap: 18px;
+    font-size: 1.05rem;
+    font-weight: 600;
     color: var(--text-primary);
 }
 
 #myAvatarContainer {
-    width: 120px;
-    height: 120px;
+    width: 88px;
+    height: 88px;
     border-radius: 50%;
     flex-shrink: 0;
     overflow: hidden;
+    border: 2px solid var(--border-primary);
 }
 
 #myAvatarContainer .profile-avatar {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border: none;
+    box-shadow: none;
 }
 
 .profile-form-group {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
 }
 
 .profile-form-group label {
     font-weight: 600;
-    color: var(--text-secondary); /* Сделаем чуть менее контрастным */
+    font-size: 0.86rem;
+    color: var(--text-secondary);
 }
 
-.profile-form-group input{
+.profile-form-group input,
+.profile-form-group textarea {
     width: 100%;
-    padding: 10px;
+    padding: 10px 14px;
     border: 1px solid var(--border-primary);
-    border-radius: 18px;
-    font-size: 1em;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
     font-family: inherit;
-    background-color: var(--surface-primary); /* Фон поля ввода */
-    color: var(--text-primary); /* Цвет текста в поле ввода */
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    outline: none;
 }
+
 .profile-form-group input:focus,
 .profile-form-group textarea:focus {
     border-color: var(--accent-primary);
-    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .profile-form-group textarea {
@@ -116,86 +73,87 @@
     min-height: 80px;
 }
 
-/* --- СТИЛИ ДЛЯ ФУТЕРА МОДАЛЬНОГО ОКНА --- */
-.modal-footer {
-    padding: 15px 25px;
-    border-top: 1px solid var(--border-secondary);
-    background-color: var(--bg-secondary);
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
-
-.profile-save-btn, .profile-cancel-btn {
-    padding: 10px 20px;
+.profile-save-btn,
+.profile-cancel-btn {
+    padding: 9px 18px;
     border: none;
-    border-radius: 18px;
-    font-size: 1em;
+    border-radius: var(--radius-md);
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
 }
 
 .profile-save-btn {
-    background-color: var(--accent-positive);
+    background-color: var(--accent-primary);
     color: var(--text-on-accent);
-}
-.profile-save-btn:hover {
-    background-color: var(--accent-positive-hover);
-}
-.profile-save-btn:disabled {
-    background-color: #94d3a2; /* Оставим специфичный цвет для disabled */
-    cursor: not-allowed;
-}
-.profile-cancel-btn {
-    background-color: var(--text-secondary); /* Используем серый для отмены */
-    color: var(--text-on-accent);
-}
-.profile-cancel-btn:hover {
-    opacity: 0.8;
-}
-.profile-save-btn.success {
-    background-color: #20c997; /* Оставим специфичный цвет для успеха */
 }
 
-/* --- Основная информация о пользователе --- */
-.profile-user-info {
-    padding: 20px;
+.profile-save-btn:hover:not(:disabled) {
+    background-color: var(--accent-primary-hover);
+}
+
+.profile-save-btn:disabled {
     background-color: var(--surface-secondary);
-    border-radius: 8px;
+    color: var(--text-placeholder);
+    cursor: not-allowed;
+}
+
+.profile-save-btn.success {
+    background-color: var(--accent-positive);
+}
+
+.profile-cancel-btn {
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+}
+
+.profile-cancel-btn:hover {
+    background-color: var(--border-primary);
+}
+
+/* Основная информация о пользователе */
+.profile-user-info {
+    padding: 18px;
+    background-color: var(--surface-secondary);
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-secondary);
 }
 
 .user-info-item {
-    font-size: 1.1em;
-    margin-bottom: 12px;
+    font-size: 0.96rem;
+    margin-bottom: 10px;
     color: var(--text-secondary);
     display: flex;
+    align-items: baseline;
+    gap: 10px;
 }
-.user-info-item:last-child {
+
+.user-info-item:last-of-type {
     margin-bottom: 0;
 }
 
 .user-info-item strong {
     color: var(--text-primary);
-    display: inline-block;
-    width: 160px; /* Увеличим ширину для выравнивания */
+    font-weight: 600;
+    width: 155px;
     flex-shrink: 0;
 }
 
 .profile-edit-btn {
     display: block;
     width: 100%;
-    margin-top: 20px;
-    padding: 10px;
-    font-size: 0.9em;
+    margin-top: 16px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
     font-weight: 600;
     color: var(--accent-primary);
     background-color: transparent;
     border: 1px solid var(--accent-primary);
-    border-radius: 18px;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .profile-edit-btn:hover {
@@ -203,51 +161,43 @@
     color: var(--text-on-accent);
 }
 
-/* --- СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА РЕДАКТИРОВАНИЯ --- */
+/* Модальное окно редактирования */
 .edit-user-modal-content {
-    max-width: 450px;
+    max-width: 440px;
 }
+
 .edit-user-modal-content .modal-body {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 14px;
     padding: 20px;
 }
-.error-message {
-    color: var(--accent-negative);
-    background-color: rgba(220, 53, 69, 0.1);
-    border: 1px solid var(--accent-negative);
-    border-radius: 6px;
-    padding: 10px;
-    font-size: 0.9em;
-}
-.error-message.hidden { display: none; }
 
-/* --- Секция с фотографиями --- */
-.photos-section {
-    margin-top: 25px;
-    padding-top: 20px;
+/* Секция фотографий в своём профиле */
+.my-profile-body .photos-section {
+    margin-top: 8px;
+    padding-top: 18px;
     border-top: 1px solid var(--border-secondary);
 }
 
 .photos-section-header {
-    font-size: 1.2em;
-    font-weight: bold;
-    margin-bottom: 15px;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
     color: var(--text-primary);
 }
 
-.photos-grid {
+.my-photos-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 15px;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
 }
 
 .photo-tile {
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     background-color: var(--surface-secondary);
     cursor: pointer;
@@ -261,7 +211,7 @@
 }
 
 .photo-tile:hover img {
-    transform: scale(1.05);
+    transform: scale(1.04);
 }
 
 .add-photo-tile {
@@ -271,30 +221,40 @@
     border: 2px dashed var(--border-primary);
     background-color: var(--surface-secondary);
     color: var(--text-secondary);
-    transition: all 0.2s ease;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
 .add-photo-tile:hover {
-    background-color: var(--surface-primary);
+    background-color: var(--surface-accent);
     border-color: var(--accent-primary);
     color: var(--accent-primary);
 }
-.add-photo-tile-icon { font-size: 2.5em; font-weight: 300; }
-.add-photo-tile.loading { cursor: not-allowed; background-color: var(--surface-secondary); }
-#photoUploadInput { display: none; }
 
 .delete-photo-btn {
     position: absolute;
-    top: 5px; right: 5px;
-    width: 24px; height: 24px;
-    background-color: rgba(0, 0, 0, 0.6);
-    color: white;
-    border: none; border-radius: 50%;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    font-size: 16px; font-weight: bold; line-height: 1;
-    opacity: 0; transform: scale(0.8);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    background-color: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.15s ease;
     z-index: 10;
 }
-.photo-tile:hover .delete-photo-btn { opacity: 1; transform: scale(1); }
-.delete-photo-btn:hover { background-color: var(--accent-negative); }
+
+.photo-tile:hover .delete-photo-btn {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.delete-photo-btn:hover {
+    background-color: var(--accent-negative);
+}
